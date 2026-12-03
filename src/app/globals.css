@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+/* Slow, restrained movement for the watermark on legal pages. */
+.legal-watermark {
+  animation: yhms-watermark-drift 60s ease-in-out infinite alternate;
+}
+
+@keyframes yhms-watermark-drift {
+  from {
+    transform: translate3d(-1%, -0.5%, 0) scale(0.98);
+  }
+  to {
+    transform: translate3d(1%, 0.5%, 0) scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-watermark {
+    animation: none;
+  }
+}
+
+/* YHMS refinement: quieter legal-page watermark, preserving the design. */
+.legal-watermark {
+  width: clamp(220px, 42vw, 460px) !important;
+  opacity: 0.025 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-watermark {
+    animation: none !important;
+  }
+}
+
+
+/* YHMS LOGIN MOTION: isolated styles; existing design remains untouched. */
+.yhms-login-page {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(37, 99, 235, 0.07), transparent 45%),
+    radial-gradient(ellipse at 86% 88%, rgba(217, 45, 32, 0.045), transparent 40%),
+    linear-gradient(135deg, #eff6ff 0%, #ffffff 52%, #fff7f6 100%);
+}
+
+.yhms-login-watermark {
+  opacity: 0.035;
+  filter: saturate(0.75);
+  animation: yhms-login-watermark-drift 32s ease-in-out infinite;
+}
+
+.yhms-login-orb {
+  animation: yhms-login-orb-float 11s ease-in-out infinite;
+}
+
+.yhms-login-orb-delay {
+  animation-delay: -5s;
+}
+
+.yhms-login-logo {
+  animation: yhms-login-logo-float 6s ease-in-out infinite;
+}
+
+.yhms-login-card {
+  transform-style: preserve-3d;
+  animation: yhms-login-card-enter 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.yhms-login-field {
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.035),
+    0 5px 14px -12px rgba(37, 99, 235, 0.45);
+}
+
+.yhms-login-shake {
+  animation: yhms-login-shake 380ms ease-in-out;
+}
+
+@keyframes yhms-login-watermark-drift {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -51%) scale(1.025); }
+}
+
+@keyframes yhms-login-orb-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(10px, -14px, 0); }
+}
+
+@keyframes yhms-login-logo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes yhms-login-card-enter {
+  from { opacity: 0; transform: translateY(12px) rotateX(1deg); }
+  to { opacity: 1; transform: translateY(0) rotateX(0); }
+}
+
+@keyframes yhms-login-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yhms-login-watermark,
+  .yhms-login-orb,
+  .yhms-login-logo,
+  .yhms-login-card,
+  .yhms-login-shake {
+    animation: none !important;
+  }
+
+  .yhms-role-option,
+  .yhms-login-field {
+    transition: none !important;
+  }
+}
+
+
+/* YHMS login refinement: one grouped role selector and a clearer watermark. */
+.yhms-login-card {
+  background: rgba(255, 255, 255, 0.43) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.yhms-login-watermark {
+  opacity: 0.12 !important;
+  filter: saturate(0.95) contrast(1.05);
+}
+
+.yhms-role-list {
+  background: rgba(255, 255, 255, 0.30);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.yhms-role-option + .yhms-role-option {
+  border-top: 1px solid rgba(148, 163, 184, 0.20);
+}
+
+.yhms-role-option:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yhms-role-option {
+    transition: none !important;
+  }
+}
+
+/* YHMS glassmorphism dashboard */
+.yhms-glass-shell {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(59, 130, 246, 0.18), transparent 38%),
+    radial-gradient(ellipse at 95% 12%, rgba(239, 68, 68, 0.11), transparent 32%),
+    linear-gradient(145deg, #f8fbff 0%, #f1f5fb 52%, #f8f7fa 100%);
+}
+
+.yhms-glass-sidebar {
+  -webkit-backdrop-filter: blur(38px) saturate(160%);
+  backdrop-filter: blur(38px) saturate(160%);
+  box-shadow: 0 0 48px rgba(15, 23, 42, 0.045);
+}
+
+.yhms-glass-header {
+  -webkit-backdrop-filter: blur(40px) saturate(165%);
+  backdrop-filter: blur(40px) saturate(165%);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.025);
+}
+
+.yhms-glass-panel {
+  -webkit-backdrop-filter: blur(36px) saturate(155%);
+  backdrop-filter: blur(36px) saturate(155%);
+}
+
+.yhms-glass-card {
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.yhms-glass-card:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yhms-glass-card {
+    transition: none;
+  }
+
+  .yhms-glass-card:hover {
+    transform: none;
+  }
+}
+
+/* YHMS cross-language baseline: preserve the existing visual theme. */
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  overflow-wrap: anywhere;
+  font-family:
+    "Inter",
+    "Noto Sans Arabic",
+    "Noto Naskh Arabic",
+    "Segoe UI",
+    Tahoma,
+    Arial,
+    sans-serif;
+}
+
+[lang="ar"],
+[dir="rtl"] {
+  font-family:
+    "Noto Sans Arabic",
+    "Noto Naskh Arabic",
+    Tahoma,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+}
+
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: start;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* YHMS skeleton loader shimmer — additive, does not modify existing rules. */
+.yhms-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.12) 0%,
+    rgba(59, 130, 246, 0.08) 40%,
+    rgba(239, 68, 68, 0.04) 60%,
+    rgba(148, 163, 184, 0.12) 100%
+  );
+  background-size: 200% 100%;
+  animation: yhms-skeleton-shimmer 1.8s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+@keyframes yhms-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yhms-skeleton {
+    animation: none;
+    background: rgba(148, 163, 184, 0.15);
+  }
+}
+/* YHMS dashboard card entrance animation */
+@keyframes yhms-card-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.yhms-card-animate {
+  animation: yhms-card-enter 420ms cubic-bezier(0.22, 0.78, 0.28, 1) both;
+  animation-delay: calc(var(--card-index, 0) * 55ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yhms-card-animate {
+    animation: none !important;
+  }
+}

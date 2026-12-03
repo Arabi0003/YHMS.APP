@@ -1,0 +1,257 @@
+﻿.yhms-cube-loader {
+  --yhms-loader-blue: #2563eb;
+  --yhms-loader-cyan: #22d3ee;
+  --yhms-loader-violet: #8b5cf6;
+  --yhms-loader-gold: #fbbf24;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-width: 0;
+  padding: 18px;
+  color: #1e293b;
+}
+
+.yhms-cube-loader--screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  min-height: 100dvh;
+  width: 100%;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(219, 234, 254, .72), transparent 44%),
+    linear-gradient(145deg, #f8fbff 0%, #eef4ff 52%, #f8faff 100%);
+  backdrop-filter: blur(12px);
+}
+
+.yhms-loader-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+  perspective: 800px;
+}
+
+.yhms-loader-stage--sm {
+  transform: scale(.72);
+  margin: -20px;
+}
+
+.yhms-loader-stage--lg {
+  transform: scale(1.22);
+  margin: 12px;
+}
+
+.yhms-loader-aura {
+  position: absolute;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, .30), rgba(129, 140, 248, .12) 52%, transparent 72%);
+  filter: blur(8px);
+  animation: yhms-aura-breathe 2.8s ease-in-out infinite;
+}
+
+.yhms-loader-orbit {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.yhms-loader-orbit--outer {
+  width: 158px;
+  height: 158px;
+  border: 2px solid transparent;
+  border-top-color: #2563eb;
+  border-right-color: rgba(34, 211, 238, .9);
+  border-bottom-color: rgba(139, 92, 246, .65);
+  box-shadow: 0 0 12px rgba(37, 99, 235, .10), inset 0 0 10px rgba(34, 211, 238, .07);
+  animation: yhms-orbit-spin 3.2s linear infinite;
+}
+
+.yhms-loader-orbit--inner {
+  width: 132px;
+  height: 132px;
+  border: 1px dashed rgba(59, 130, 246, .40);
+  animation: yhms-orbit-spin-reverse 8s linear infinite;
+}
+
+.yhms-orbit-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 12px rgba(34, 211, 238, .9);
+}
+
+.yhms-orbit-dot--one {
+  top: 15px;
+  left: 14px;
+}
+
+.yhms-orbit-dot--two {
+  right: 8px;
+  bottom: 29px;
+  width: 6px;
+  height: 6px;
+  background: #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, .9);
+}
+
+.yhms-loader-logo {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 94px;
+  height: 94px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .96);
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(239, 246, 255, .94));
+  box-shadow:
+    0 10px 30px rgba(37, 99, 235, .16),
+    0 0 0 7px rgba(255, 255, 255, .42),
+    inset 0 1px 0 #fff;
+  animation: yhms-logo-float 3s ease-in-out infinite;
+}
+
+.yhms-loader-logo-image {
+  display: block;
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  border-radius: 20px;
+}
+
+.yhms-loader-cube {
+  position: absolute;
+  z-index: 4;
+  width: 19px;
+  height: 19px;
+  transform-style: preserve-3d;
+  animation: yhms-cube-spin 3.4s linear infinite;
+}
+
+.yhms-loader-cube--one {
+  top: 23px;
+  right: 25px;
+  --cube-color: #3b82f6;
+  --cube-size: 9.5px;
+}
+
+.yhms-loader-cube--two {
+  bottom: 22px;
+  left: 25px;
+  --cube-color: #8b5cf6;
+  --cube-size: 9.5px;
+  animation-duration: 4.2s;
+  animation-direction: reverse;
+}
+
+.yhms-loader-cube--three {
+  right: 20px;
+  bottom: 39px;
+  width: 12px;
+  height: 12px;
+  --cube-color: #f59e0b;
+  --cube-size: 6px;
+  animation-duration: 2.6s;
+}
+
+.yhms-mini-face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, .65);
+  background: color-mix(in srgb, var(--cube-color) 78%, white);
+  box-shadow: inset 0 0 8px rgba(255, 255, 255, .25);
+}
+
+.yhms-mini-face--front { transform: translateZ(var(--cube-size)); }
+.yhms-mini-face--back { transform: rotateY(180deg) translateZ(var(--cube-size)); }
+.yhms-mini-face--right { transform: rotateY(90deg) translateZ(var(--cube-size)); }
+.yhms-mini-face--left { transform: rotateY(-90deg) translateZ(var(--cube-size)); }
+.yhms-mini-face--top { transform: rotateX(90deg) translateZ(var(--cube-size)); }
+.yhms-mini-face--bottom { transform: rotateX(-90deg) translateZ(var(--cube-size)); }
+
+.yhms-cube-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .025em;
+  text-align: center;
+}
+
+.yhms-loader-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.yhms-loader-ellipsis i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #3b82f6;
+  animation: yhms-dot-pulse 1.2s ease-in-out infinite;
+}
+
+.yhms-loader-ellipsis i:nth-child(2) { animation-delay: .16s; }
+.yhms-loader-ellipsis i:nth-child(3) { animation-delay: .32s; }
+
+@keyframes yhms-orbit-spin {
+  from { transform: rotate(0deg) rotateX(12deg); }
+  to { transform: rotate(360deg) rotateX(12deg); }
+}
+
+@keyframes yhms-orbit-spin-reverse {
+  from { transform: rotate(360deg) rotateX(58deg); }
+  to { transform: rotate(0deg) rotateX(58deg); }
+}
+
+@keyframes yhms-cube-spin {
+  from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  to { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+}
+
+@keyframes yhms-logo-float {
+  0%, 100% { transform: translateY(0) rotateY(-4deg); }
+  50% { transform: translateY(-4px) rotateY(4deg); }
+}
+
+@keyframes yhms-aura-breathe {
+  0%, 100% { opacity: .65; transform: scale(.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes yhms-dot-pulse {
+  0%, 60%, 100% { opacity: .35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yhms-cube-loader *,
+  .yhms-cube-loader *::before,
+  .yhms-cube-loader *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .yhms-loader-stage { transform: scale(.88); }
+  .yhms-loader-stage--sm { transform: scale(.65); }
+  .yhms-loader-stage--lg { transform: scale(1.02); }
+}

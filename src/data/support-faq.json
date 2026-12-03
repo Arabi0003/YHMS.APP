@@ -1,0 +1,34 @@
+[
+  {
+    "id": "faq_1",
+    "category": "login_access",
+    "question_en": "How do I reset my password?",
+    "question_ar": "كيف يمكنني إعادة تعيين كلمة المرور الخاصة بي؟",
+    "answer_en": "Go to the Login page, click 'Forgot Password', and enter your registered email address to receive a secure password reset link.",
+    "answer_ar": "انتقل إلى صفحة تسجيل الدخول، وانقر فوق 'نسيت كلمة المرور'، وأدخل عنوان بريدك الإلكتروني المسجل لتلقي رابط إعادة تعيين كلمة المرور."
+  },
+  {
+    "id": "faq_2",
+    "category": "quran_hifz",
+    "question_en": "How do students submit audio recitations for Hifz assignments?",
+    "question_ar": "كيف يقوم الطلاب بتسليم التسميع الصوتي لواجبات الحفظ؟",
+    "answer_en": "Navigate to the Assignments section, select your active Hifz task, and click 'Submit Recitation'. You can record audio directly or attach an audio file.",
+    "answer_ar": "انتقل إلى قسم الواجبات، وحدد مهمة الحفظ النشطة الخاصة بك، وانقر فوق 'تسليم التسميع'. يمكنك تسجيل الصوت مباشرة أو إرفاق ملف صوتي."
+  },
+  {
+    "id": "faq_3",
+    "category": "parent_portal",
+    "question_en": "How can parents view their children's progress?",
+    "question_ar": "كيف يمكن لأولياء الأمور متابعة تقدم أبنائهم؟",
+    "answer_en": "Log in to the Parent Portal. Your linked children will be displayed automatically along with their daily Hifz progress, attendance records, and teacher feedback.",
+    "answer_ar": "قم بتسجيل الدخول إلى بوابة ولي الأمر. سيتم عرض أبنائك المربوطين بحسابك تلقائيًا مع تقدمهم اليومي في الحفظ وسجلات الحضور وملاحظات المعلم."
+  },
+  {
+    "id": "faq_4",
+    "category": "attendance",
+    "question_en": "What should I do if my attendance record is incorrect?",
+    "question_ar": "ماذا أفعل إذا كان سجل الحضور الخاص بي غير صحيح؟",
+    "answer_en": "Submit a support request under the 'Attendance' category specifying the date and class. Your teacher or administrator will verify and update it.",
+    "answer_ar": "قم بتقديم طلب دعم تحت تصنيف 'الحضور' مع تحديد التاريخ الفصل. سيقوم معلمك أو المسؤول بالتحقق والتحديث."
+  }
+]
