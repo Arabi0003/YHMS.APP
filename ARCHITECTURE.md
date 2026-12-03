@@ -7,3 +7,8 @@
 - HIFZ-MAINTENANCE will be a separate app/deployment with its own auth; the HMS will read signed feature/config state
   from it. No maintenance controls live in this app's admin dashboard.
 - Mobile plan: harden API, add versioned `/api/v1` with bearer-token auth, Android first.
+
+## HIFZ-MAINTENANCE (maintenance/)
+Separate app and deployment, same Supabase project. Tables `maint_*` are deny-all for anon/authenticated; only the
+maintenance server (service role) touches them. Identities are independent of HMS users. Integration with the HMS will go
+through documented, signed APIs (planned), never shared sessions.

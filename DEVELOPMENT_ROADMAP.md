@@ -15,3 +15,9 @@
 14. Frontend consistency and responsiveness
 15. Full web test pass
 16. Android (then iOS) builds; HIFZ-MAINTENANCE integration points
+
+## Status (2026-12-03)
+- Step 1 security: code done, build/staging **unverified**.
+- HIFZ-MAINTENANCE: auth core + MFA + overview done (**untested end to end**). Next: owner role management, session
+  management, step-up auth, feature registry (real, consumed by HMS), release/version records, HMS health endpoint.
+- Super Admin / school / campus / subscription modules: not started.

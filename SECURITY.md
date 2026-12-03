@@ -32,3 +32,20 @@
 - Three audit tables exist (`audit_logs`, `yhms_audit_logs`, `administrator_audit_logs`); consolidate.
 - Never commit `.env*`. See `.env.example`. If the service key was ever exposed or the unguarded routes were publicly
   reachable, rotate `SUPABASE_SECRET_KEY` and review Supabase API logs.
+
+
+## HIFZ-MAINTENANCE (maintenance/) - Step 2, first slice
+Separate Next.js app (port 3100), own identities (`maint_staff`, NOT `auth.users`/`user_roles`), own sessions and cookie (`hm_session`).
+| Item | Status |
+|---|---|
+| scrypt password hashing (N=32768), password policy (>=12, mixed) | implemented, **unit-tested** |
+| TOTP RFC 6238 (SHA-1/6/30s, +/-1 drift), otpauth URI, recovery codes (hashed, single-use) | implemented, **unit-tested against RFC vectors** |
+| AES-256-GCM encryption of TOTP secrets at rest (`MAINT_ENC_KEY`) | implemented, **unit-tested** |
+| Login, MFA enrol/verify, recovery-code login, logout, replay protection, rate limiting (5/id, 20/IP per 15 min), audit events, 30 min idle / 12 h absolute sessions | implemented, **NOT yet run** (needs deps + database) |
+| Migration `022_maintenance_core.sql` (deny-all RLS, append-only audit trigger) | written, **NOT applied anywhere** |
+| Pages: login, MFA, console overview (real DB data; staff table owner-only) | implemented, **NOT yet rendered/built** |
+| Roles owner/developer/maintenance_admin/auditor enforced server-side via `requireStaff(roles)`; no HMS role grants access | implemented, not run |
+Not built yet: role assignment/revocation UI, password change/recovery, step-up re-verification for sensitive operations,
+session list/revocation UI, suspicious-login alerts and email (needs SMTP credentials supplied by the owner), feature
+catalogue, deployment/release management, HMS health/feature integration. Rate limiting depends on `x-forwarded-for`
+being set by a trusted proxy (Vercel does). Never log OTPs, passwords, recovery codes or secrets.

@@ -10,3 +10,8 @@
 
 ## baseline-snapshot
 - Imported Alhifzulqawiyy-Updated ZIP snapshot (no original Git history available).
+
+### Added (Phase 2 Step 2 - HIFZ-MAINTENANCE first slice)
+- `maintenance/` app: scrypt, AES-GCM, TOTP (RFC 6238), recovery codes, sessions, rate limiting, audit, login/MFA/console UI.
+- `database/022_maintenance_core.sql`; `scripts/setup-dev.sh`; `maintenance/scripts/create-owner.ts`.
+- Tests: `cd maintenance && npm test` (10 passing).

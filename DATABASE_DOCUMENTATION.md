@@ -7,3 +7,5 @@ audit_logs, yhms_audit_logs, administrator_audit_logs, yhms_system_alerts, yhms_
 Rules: additive migrations only; no destructive change without backup + explicit authorisation.
 021: removes forgeable insert policy on yhms_audit_logs; revokes client writes on both audit tables.
 Gaps: no campuses, subscriptions, plans, payments, teacher attendance, exams, timetables tables yet.
+
+022: maint_staff, maint_sessions, maint_recovery_codes, maint_login_attempts, maint_audit_events (append-only trigger); RLS on, no client policies.

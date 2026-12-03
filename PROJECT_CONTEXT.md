@@ -93,3 +93,6 @@ All 3 admin modules specified in our development target are **100% complete, ful
 - **Step 1 (partial): security.** See SECURITY.md and CHANGELOG.md. Guard in `src/lib/auth/school-guard.ts`; migration 021.
 - **Not yet verified:** `npm run build`, lint, runtime behaviour with real accounts, migration 021 on a real database.
 - **Docs maintained:** ARCHITECTURE.md, DEVELOPMENT_ROADMAP.md, CHANGELOG.md, SECURITY.md, DATABASE_DOCUMENTATION.md.
+
+- **Step 2 (started):** `maintenance/` app + migration 022 + `scripts/setup-dev.sh`. 10 crypto/TOTP tests pass; everything that needs
+  Next/Supabase is unrun. Owner is bootstrapped with `maintenance/scripts/create-owner.ts` (no password in repo).
