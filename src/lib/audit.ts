@@ -4,10 +4,12 @@ const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
   process.env.SUPABASE_URL || "";
 
+// Server-side privileged key only. Never fall back to the public/anon key: with it,
+// audit writes would silently fail (or, worse, appear to work under weaker policies).
 const supabaseServiceKey =
   process.env.SUPABASE_SECRET_KEY ||
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+  "";
 
 function getAdminClient() {
   if (!supabaseUrl || !supabaseServiceKey) {
@@ -68,7 +70,7 @@ export async function logAudit(event: AuditEvent): Promise<void> {
       school_id: event.school_id,
       user_id: event.user_id ?? null,
       user_name: event.user_name ?? null,
-      user_role: event.user_role ?? "super_admin",
+      user_role: event.user_role ?? "unknown",
       module: event.module,
       action: event.action,
       target_type: event.target_type ?? null,

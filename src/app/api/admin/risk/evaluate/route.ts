@@ -1,25 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess, allInSchool, forbiddenRef } from "@/lib/auth/school-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: false });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const { searchParams } = new URL(req.url);
     const studentId = searchParams.get("studentId");
     const classId = searchParams.get("classId");
 
-    const admin = getSupabaseAdminClient();
 
-    const { data: school } = await admin
-      .from("schools")
-      .select("id")
-      .eq("code", "YHMS-001")
-      .maybeSingle();
 
-    if (!school) {
-      return NextResponse.json({ ok: false, error: "School YHMS-001 not found" }, { status: 404 });
+    if (!(await allInSchool(admin, "students", [studentId], school.id)) ||
+        !(await allInSchool(admin, "classes", [classId], school.id))) {
+      return forbiddenRef();
     }
 
     if (studentId) {

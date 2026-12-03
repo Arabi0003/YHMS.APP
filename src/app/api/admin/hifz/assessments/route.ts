@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess, allInSchool, forbiddenRef } from "@/lib/auth/school-guard";
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: true });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const body = await req.json();
     const {
       dailyRecordId,
@@ -27,17 +30,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "dailyRecordId and studentId are required" }, { status: 400 });
     }
 
-    const admin = getSupabaseAdminClient();
 
-    const { data: school } = await admin
-      .from("schools")
-      .select("id")
-      .eq("code", "YHMS-001")
-      .maybeSingle();
-
-    if (!school) {
-      return NextResponse.json({ ok: false, error: "School YHMS-001 not found" }, { status: 404 });
-    }
 
     // 1. Fetch daily record to get presented range
     const { data: dailyRec, error: recErr } = await admin
@@ -46,9 +39,13 @@ export async function POST(req: NextRequest) {
       .eq("id", dailyRecordId)
       .single();
 
-    if (recErr || !dailyRec) {
+    if (recErr || !dailyRec || dailyRec.school_id !== school.id) {
       return NextResponse.json({ ok: false, error: "Daily record not found" }, { status: 404 });
     }
+    if (dailyRec.student_id !== studentId) {
+      return NextResponse.json({ ok: false, error: "studentId does not match the daily record" }, { status: 400 });
+    }
+    if (!(await allInSchool(admin, "teachers", [teacherId], school.id))) return forbiddenRef();
 
     // 2. Insert assessment
     const isVerified = result === "verified";

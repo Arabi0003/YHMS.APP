@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess, allInSchool, forbiddenRef } from "@/lib/auth/school-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: false });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const { searchParams } = new URL(req.url);
     const classId = searchParams.get("classId");
     const dateStr = searchParams.get("date") || new Date().toISOString().split("T")[0];
@@ -14,7 +17,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "classId parameter required" }, { status: 400 });
     }
 
-    const admin = getSupabaseAdminClient();
+
+    if (!(await allInSchool(admin, "classes", [classId], school.id))) return forbiddenRef();
 
     // Call RPC or join directly
     const { data: roster, error } = await admin.rpc("yhms_get_class_roster", {

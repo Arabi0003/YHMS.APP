@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess } from "@/lib/auth/school-guard";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: false });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const { searchParams } = new URL(req.url);
     const surahStart = Number(searchParams.get("surahStart"));
     const ayahStart = Number(searchParams.get("ayahStart"));
@@ -17,7 +20,6 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const admin = getSupabaseAdminClient();
 
     // 1. Get global start index
     const { data: startAyah, error: sErr } = await admin

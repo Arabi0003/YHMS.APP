@@ -1,29 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess } from "@/lib/auth/school-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: false });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const { searchParams } = new URL(req.url);
     const classId = searchParams.get("classId");
     const dateFrom = searchParams.get("dateFrom");
     const dateTo = searchParams.get("dateTo");
     const search = searchParams.get("search") || "";
 
-    const admin = getSupabaseAdminClient();
 
-    // Fetch School YHMS-001
-    const { data: school } = await admin
-      .from("schools")
-      .select("id, name, code")
-      .eq("code", "YHMS-001")
-      .maybeSingle();
-
-    if (!school) {
-      return NextResponse.json({ ok: false, error: "School YHMS-001 not found" }, { status: 404 });
-    }
 
     // 1. Fetch Students
     let studentsQuery = admin

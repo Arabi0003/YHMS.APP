@@ -1,24 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess, allInSchool, forbiddenRef } from "@/lib/auth/school-guard";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: false });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const { searchParams } = new URL(req.url);
     const studentId = searchParams.get("studentId");
     const classId = searchParams.get("classId");
     const recordDate = searchParams.get("date") || new Date().toISOString().split("T")[0];
 
-    const admin = getSupabaseAdminClient();
 
-    const { data: school } = await admin
-      .from("schools")
-      .select("id")
-      .eq("code", "YHMS-001")
-      .maybeSingle();
-
-    if (!school) {
-      return NextResponse.json({ ok: false, error: "School YHMS-001 not found" }, { status: 404 });
-    }
 
     let query = admin
       .from("hifz_daily_records")
@@ -50,6 +43,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: true });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const body = await req.json();
     const {
       records // Array of daily record objects for bulk or single classroom save
@@ -59,17 +55,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "Records array is required" }, { status: 400 });
     }
 
-    const admin = getSupabaseAdminClient();
 
-    const { data: school } = await admin
-      .from("schools")
-      .select("id")
-      .eq("code", "YHMS-001")
-      .maybeSingle();
 
-    if (!school) {
-      return NextResponse.json({ ok: false, error: "School YHMS-001 not found" }, { status: 404 });
-    }
+    const refsOk =
+      (await allInSchool(admin, "students", records.map((r: any) => r.studentId), school.id)) &&
+      (await allInSchool(admin, "teachers", records.map((r: any) => r.teacherId), school.id)) &&
+      (await allInSchool(admin, "classes", records.map((r: any) => r.classId), school.id)) &&
+      (await allInSchool(admin, "hifz_targets", records.map((r: any) => r.targetId), school.id));
+    if (!refsOk) return forbiddenRef();
 
     const preparedRecords = records.map((rec: any) => ({
       school_id: school.id,

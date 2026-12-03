@@ -1,26 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess, allInSchool, forbiddenRef } from "@/lib/auth/school-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: false });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const { searchParams } = new URL(req.url);
     const studentId = searchParams.get("studentId");
     const classId = searchParams.get("classId");
     const days = parseInt(searchParams.get("days") || "14", 10);
 
-    const admin = getSupabaseAdminClient();
 
-    const { data: school } = await admin
-      .from("schools")
-      .select("id")
-      .eq("code", "YHMS-001")
-      .maybeSingle();
 
-    if (!school) {
-      return NextResponse.json({ ok: false, error: "School YHMS-001 not found" }, { status: 404 });
+    if (!(await allInSchool(admin, "students", [studentId], school.id)) ||
+        !(await allInSchool(admin, "classes", [classId], school.id))) {
+      return forbiddenRef();
     }
 
     const startDate = new Date();
@@ -77,7 +75,13 @@ export async function GET(req: NextRequest) {
 
     // 4. Fetch 30-Juz Stability Overview
     let stabilityQuery = admin.from("student_murajaah_stability").select("juz_number, stability_state");
-    if (studentId) stabilityQuery = stabilityQuery.eq("student_id", studentId);
+    if (studentId) {
+      stabilityQuery = stabilityQuery.eq("student_id", studentId);
+    } else {
+      // No school_id column on this table: restrict to the caller's school via its students.
+      const { data: schoolStudents } = await admin.from("students").select("id").eq("school_id", school.id);
+      stabilityQuery = stabilityQuery.in("student_id", (schoolStudents || []).map((s: any) => s.id));
+    }
 
     const { data: stabilityData } = await stabilityQuery;
 

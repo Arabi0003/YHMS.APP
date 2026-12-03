@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess } from "@/lib/auth/school-guard";
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: true });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const body = await req.json();
     const {
       mode = "range", // "range" | "page" | "juz" | "hizb" | "rub"
@@ -18,7 +21,6 @@ export async function POST(req: NextRequest) {
       mushafCode = "madinah_qpc_604"
     } = body;
 
-    const admin = getSupabaseAdminClient();
 
     // 1. PAGE SELECTION MODE
     if (mode === "page" && pageStart && pageEnd) {

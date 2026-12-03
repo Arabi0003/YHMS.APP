@@ -1,26 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { requireSchoolAccess, allInSchool, forbiddenRef } from "@/lib/auth/school-guard";
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: false });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const { searchParams } = new URL(req.url);
     const studentId = searchParams.get("studentId");
     const classId = searchParams.get("classId");
     const groupId = searchParams.get("groupId");
     const status = searchParams.get("status") || "active";
 
-    const admin = getSupabaseAdminClient();
 
-    // Default to active school lookup YHMS-001
-    const { data: school } = await admin
-      .from("schools")
-      .select("id")
-      .eq("code", "YHMS-001")
-      .maybeSingle();
-
-    if (!school) {
-      return NextResponse.json({ ok: false, error: "School YHMS-001 not found" }, { status: 404 });
-    }
 
     let query = admin
       .from("hifz_targets")
@@ -52,6 +44,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: true });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const body = await req.json();
     const {
       studentIds, // Array of student UUIDs or single ID
@@ -72,21 +67,21 @@ export async function POST(req: NextRequest) {
       notes
     } = body;
 
-    const admin = getSupabaseAdminClient();
 
-    const { data: school } = await admin
-      .from("schools")
-      .select("id")
-      .eq("code", "YHMS-001")
-      .maybeSingle();
-
-    if (!school) {
-      return NextResponse.json({ ok: false, error: "School YHMS-001 not found" }, { status: 404 });
-    }
 
     const sIds: string[] = Array.isArray(studentIds) ? studentIds : studentIds ? [studentIds] : [];
     if (sIds.length === 0) {
       return NextResponse.json({ ok: false, error: "At least one student must be assigned" }, { status: 400 });
+    }
+
+    const refsOk =
+      (await allInSchool(admin, "students", sIds, school.id)) &&
+      (await allInSchool(admin, "teachers", [teacherId], school.id)) &&
+      (await allInSchool(admin, "classes", [classId], school.id));
+    if (!refsOk) return forbiddenRef();
+    if (groupId) {
+      const { data: grp } = await admin.from("school_groups").select("id").eq("id", groupId).eq("school_id", school.id).maybeSingle();
+      if (!grp) return forbiddenRef();
     }
 
     // 1. Resolve Qur'anic range using yhms_quran_resolve_range
@@ -151,20 +146,29 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    const auth = await requireSchoolAccess(req, { write: true });
+    if (!auth.ok) return auth.response;
+    const { admin, school } = auth;
     const body = await req.json();
-    const { id, reason, ...updates } = body;
+    const { id, reason, ...rawUpdates } = body;
+    // Never allow ownership/identity fields to be rewritten through this endpoint.
+    const {
+      school_id: _s, student_id: _st, id: _i, created_at: _c, created_by: _cb,
+      ...updates
+    } = rawUpdates as Record<string, unknown>;
+    void _s; void _st; void _i; void _c; void _cb;
 
     if (!id || !reason) {
       return NextResponse.json({ ok: false, error: "Target ID and adjustment reason are required" }, { status: 400 });
     }
 
-    const admin = getSupabaseAdminClient();
 
     // 1. Get previous snapshot
     const { data: previous, error: fetchErr } = await admin
       .from("hifz_targets")
       .select("*")
       .eq("id", id)
+      .eq("school_id", school.id)
       .single();
 
     if (fetchErr || !previous) {
@@ -176,6 +180,7 @@ export async function PUT(req: NextRequest) {
       .from("hifz_targets")
       .update(updates)
       .eq("id", id)
+      .eq("school_id", school.id)
       .select()
       .single();
 
