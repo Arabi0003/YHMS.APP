@@ -21,3 +21,7 @@
 - HIFZ-MAINTENANCE: auth core + MFA + overview done (**untested end to end**). Next: owner role management, session
   management, step-up auth, feature registry (real, consumed by HMS), release/version records, HMS health endpoint.
 - Super Admin / school / campus / subscription modules: not started.
+
+## Findings 2026-12-04 (placeholder audit)
+- `src/components/admin/AdminDashboard.tsx`: hardcoded stats (1,248 / 64 / 986 / 18), `demoActivity`, "DEMO DATA" banner, and a generic module page ("ready for its next step"). `LiveDashboardOverview.tsx` shows real figures; confirm which one each route renders and remove the demo path when its module is built.
+- No Firebase config in repo; no storage buckets or upload code in migrations.

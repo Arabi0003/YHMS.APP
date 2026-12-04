@@ -15,3 +15,7 @@
 - `maintenance/` app: scrypt, AES-GCM, TOTP (RFC 6238), recovery codes, sessions, rate limiting, audit, login/MFA/console UI.
 - `database/022_maintenance_core.sql`; `scripts/setup-dev.sh`; `maintenance/scripts/create-owner.ts`.
 - Tests: `cd maintenance && npm test` (10 passing).
+
+### Added (maintenance Stages 8-9 slice)
+- Staff/role management, session management, step-up re-verification, password change, forced first-login change, new-IP alert.
+- Migration `023_maintenance_security_ext.sql`; terminal `enroll-owner` and `reset-password` tools; `policy.ts` (+9 tests).

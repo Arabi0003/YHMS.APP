@@ -49,3 +49,14 @@ Not built yet: role assignment/revocation UI, password change/recovery, step-up 
 session list/revocation UI, suspicious-login alerts and email (needs SMTP credentials supplied by the owner), feature
 catalogue, deployment/release management, HMS health/feature integration. Rate limiting depends on `x-forwarded-for`
 being set by a trusted proxy (Vercel does). Never log OTPs, passwords, recovery codes or secrets.
+
+
+### Maintenance update (Stages 5-9 slice, 2026-12-04)
+| Item | Status |
+|---|---|
+| Staff/role rules (owner-only management, no self-action, last-owner protection, revoked is final), session-revoke rule, 5-min re-verify window, device label | pure functions in `maintenance/src/lib/policy.ts`, **9 unit tests passing** |
+| API: staff create/set-role/suspend/reactivate/revoke/reset-MFA; session list/revoke/revoke-all; re-verify; password change (revokes other sessions); forced password change; new-IP login alert | written, enforce policy server-side, **NOT run** (needs deps + DB + migration 023) |
+| Pages: staff & roles, sessions, my account, shared shell with role-aware nav | written, **NOT rendered/built** |
+| Terminal tools: `npm run enroll-owner` (QR in terminal + manual key, TOTP confirm, recovery codes shown once), `npm run reset-password -- <email>` (break-glass) | written, **NOT run** |
+| Email-based password recovery, suspicious-login email alerts | **Blocked: needs SMTP credentials** |
+Break-glass MFA reset for a locked-out sole owner: service-key holder deletes that owner's MFA via SQL after review; document the audit entry.

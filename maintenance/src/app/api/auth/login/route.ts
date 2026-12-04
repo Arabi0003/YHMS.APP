@@ -30,6 +30,12 @@ export async function POST(req: NextRequest) {
   }
 
   await recordAttempt(identifier, ip, "password", true);
+  // Suspicious-login signal: first sign-in from an IP this account has never used (only meaningful once it has history).
+  const [{ count: prior }, { count: sameIp }] = await Promise.all([
+    db().from("maint_sessions").select("id", { count: "exact", head: true }).eq("staff_id", staff.id),
+    db().from("maint_sessions").select("id", { count: "exact", head: true }).eq("staff_id", staff.id).eq("ip", ip),
+  ]);
+  if ((prior ?? 0) > 0 && (sameIp ?? 0) === 0) await audit("login.new_ip", { staffId: staff.id, ip, severity: "warning", details: { note: "first sign-in from this IP" } });
   const res = json({ ok: true, next: staff.totp_enabled ? "verify" : "enroll" });
   await createSession(staff.id, req, res);
   await audit("login.password_ok", { staffId: staff.id, ip });

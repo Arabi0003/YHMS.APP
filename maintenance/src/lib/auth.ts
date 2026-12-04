@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "./db";
 import { randomToken, sha256Hex } from "./crypto";
+import { isFresh } from "./policy";
 
 export type Role = "owner" | "developer" | "maintenance_admin" | "auditor";
 export type Staff = {
@@ -19,9 +20,13 @@ export function clientIp(req: NextRequest): string {
 }
 
 /** Never pass passwords, OTPs, recovery codes or secrets in `details`. */
-export async function audit(event: string, o: { staffId?: string | null; ip?: string; severity?: "info" | "warning" | "critical"; details?: Record<string, unknown> } = {}) {
+export async function audit(event: string, o: {
+  staffId?: string | null; ip?: string; severity?: "info" | "warning" | "critical"; details?: Record<string, unknown>;
+  target?: string; outcome?: "success" | "failure" | "denied"; correlationId?: string;
+} = {}) {
   await db().from("maint_audit_events").insert({
     staff_id: o.staffId ?? null, event, severity: o.severity ?? "info", ip: o.ip ?? null, details: o.details ?? {},
+    target: o.target ?? null, outcome: o.outcome ?? "success", correlation_id: o.correlationId ?? crypto.randomUUID(),
   });
 }
 
@@ -49,11 +54,11 @@ export async function createSession(staffId: string, req: NextRequest, res: Next
   });
 }
 
-export type Resolved = { staff: Staff; sessionId: string; mfaVerified: boolean };
+export type Resolved = { staff: Staff; sessionId: string; mfaVerified: boolean; reverifiedAt: string | null };
 
 export async function resolveSession(token: string | undefined): Promise<Resolved | null> {
   if (!token) return null;
-  const { data: s } = await db().from("maint_sessions").select("id, staff_id, mfa_verified, expires_at, last_seen_at, revoked_at")
+  const { data: s } = await db().from("maint_sessions").select("id, staff_id, mfa_verified, expires_at, last_seen_at, revoked_at, reverified_at")
     .eq("token_hash", sha256Hex(token)).maybeSingle();
   if (!s || s.revoked_at) return null;
   const now = Date.now();
@@ -62,7 +67,7 @@ export async function resolveSession(token: string | undefined): Promise<Resolve
     .select("id, username, email, display_name, role, totp_enabled, status, must_change_password").eq("id", s.staff_id).maybeSingle();
   if (!staff || staff.status !== "active") return null;
   await db().from("maint_sessions").update({ last_seen_at: new Date().toISOString() }).eq("id", s.id);
-  return { staff: staff as Staff, sessionId: s.id, mfaVerified: s.mfa_verified };
+  return { staff: staff as Staff, sessionId: s.id, mfaVerified: s.mfa_verified, reverifiedAt: s.reverified_at ?? null };
 }
 
 export async function revokeSession(sessionId: string) {
@@ -70,12 +75,18 @@ export async function revokeSession(sessionId: string) {
 }
 
 /** Server-side gate for pages and API routes. Requires a fully MFA-verified session and an allowed role. */
-export async function requireStaff(allowed?: Role[]): Promise<Resolved | null> {
+export async function requireStaff(allowed?: Role[], opts: { allowMustChange?: boolean } = {}): Promise<Resolved | null> {
   const r = await resolveSession((await cookies()).get(COOKIE)?.value);
   if (!r || !r.mfaVerified) return null;
   if (allowed && !allowed.includes(r.staff.role)) return null;
+  if (r.staff.must_change_password && !opts.allowMustChange) return null;
   return r;
 }
+
+/** Sensitive operations need a TOTP re-verification within the last 5 minutes. */
+export const needsReverify = (r: Resolved) => !isFresh(r.reverifiedAt);
+export const reverifyRequired = () => json({ ok: false, error: "Re-verification required.", code: "REVERIFY" }, 403);
+export const forbidden = () => json({ ok: false, error: "Forbidden." }, 403);
 
 /** For the half-authenticated MFA step (password OK, MFA pending). */
 export async function requirePending(req: NextRequest): Promise<Resolved | null> {

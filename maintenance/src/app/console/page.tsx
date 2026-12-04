@@ -1,14 +1,15 @@
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { db } from "@/lib/db";
-import LogoutButton from "./LogoutButton";
+import Shell from "./Shell";
 
 export const dynamic = "force-dynamic";
 const ROLE_LABEL = { owner: "Owner", developer: "Developer", maintenance_admin: "Maintenance administrator", auditor: "Auditor" } as const;
 
 export default async function Console() {
-  const me = await requireStaff();
+  const me = await requireStaff(undefined, { allowMustChange: true });
   if (!me) redirect("/login");
+  if (me.staff.must_change_password) redirect("/console/account");
   const sb = db();
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
 
@@ -25,13 +26,7 @@ export default async function Console() {
   const canSeeStaff = me.staff.role === "owner";
 
   return (
-    <div className="shell">
-      <aside className="side">
-        <div className="brand"><i /> Hifz-Maintenance</div>
-        <nav style={{ marginTop: 18 }}><a className="on" href="/console">Overview</a></nav>
-        <div className="who"><b style={{ color: "var(--ink)" }}>{me.staff.display_name}</b><br />{ROLE_LABEL[me.staff.role]}<LogoutButton /></div>
-      </aside>
-      <main>
+    <Shell me={me.staff} active="overview">
         <h1>Overview</h1>
         <div className="grid">
           <div className="stat"><small>HMS database</small><b><span className={`pill ${hms.ok ? "ok" : "bad"}`}>{hms.ok ? "Reachable" : "Unreachable"}</span></b><small>{hms.ok ? `${hms.ms} ms · ${hms.schools} school(s)` : "check credentials"}</small></div>
@@ -55,7 +50,6 @@ export default async function Console() {
             <td><span className={`pill ${e.severity}`}>{e.severity}</span></td><td>{nameOf(e.staff_id)}</td><td>{e.ip ?? "—"}</td></tr>))}
           {!events.data?.length && <tr><td colSpan={5}>No events yet.</td></tr>}
         </tbody></table></div>
-      </main>
-    </div>
+      </Shell>
   );
 }
