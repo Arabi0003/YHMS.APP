@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { search, detectLocale } from "@/lib/chatbot/engine";
+import { isFeatureEnabled } from "@/lib/features";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -8,6 +9,9 @@ const rateMap = new Map<string, { count: number; reset: number }>();
 
 export async function POST(request: Request) {
   try {
+    if (!(await isFeatureEnabled("hms.chatbot.enabled"))) {
+      return NextResponse.json({ error: "The help assistant is currently unavailable." }, { status: 503 });
+    }
     const ip = request.headers.get("x-forwarded-for") ?? "unknown";
     const now = Date.now();
     const entry = rateMap.get(ip);

@@ -1,3 +1,5 @@
+> Yalerima Technologies Limited - Yalerima Hifz Management System (YHMS) and HIFZ-MAINTENANCE
+
 # DEVELOPMENT ROADMAP (authorised order; dependencies may pull items forward)
 1. Secure and stabilise auth and API  ← IN PROGRESS (guard + 11 routes done; see SECURITY.md open items; build unverified)
 2. Super Administrator dashboard

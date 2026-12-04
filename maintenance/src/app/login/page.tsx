@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useState } from "react";
+import { AuthFrame, Brand } from "@/components/Brand";
 
 export default function Login() {
   const [identifier, setIdentifier] = useState(""); const [password, setPassword] = useState("");
@@ -14,15 +15,15 @@ export default function Login() {
     } catch { setErr("Network error."); } finally { setBusy(false); }
   }
   return (
-    <div className="center"><form className="card" onSubmit={submit}>
-      <div className="brand"><i /> Hifz-Maintenance</div>
-      <h1>Restricted access</h1><p className="sub">Authorised maintenance staff only. All activity is logged.</p>
+    <AuthFrame><form className="card" onSubmit={submit}>
+      <Brand />
+      <h1>Sign in</h1><p className="sub">Authorised maintenance staff only. All activity is logged.</p>
       <label htmlFor="id">Email or username</label>
       <input id="id" autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required />
       <label htmlFor="pw">Password</label>
       <input id="pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       <div className="err" role="alert">{err}</div>
       <button disabled={busy}>{busy ? "Checking…" : "Continue"}</button>
-    </form></div>
+    </form></AuthFrame>
   );
 }

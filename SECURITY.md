@@ -1,3 +1,5 @@
+> Yalerima Technologies Limited - Yalerima Hifz Management System (YHMS) and HIFZ-MAINTENANCE
+
 # SECURITY
 
 ## Access model (as of Phase 2, Step 1)
@@ -60,3 +62,7 @@ being set by a trusted proxy (Vercel does). Never log OTPs, passwords, recovery 
 | Terminal tools: `npm run enroll-owner` (QR in terminal + manual key, TOTP confirm, recovery codes shown once), `npm run reset-password -- <email>` (break-glass) | written, **NOT run** |
 | Email-based password recovery, suspicious-login email alerts | **Blocked: needs SMTP credentials** |
 Break-glass MFA reset for a locked-out sole owner: service-key holder deletes that owner's MFA via SQL after review; document the audit entry.
+
+### Open (2026-12-04)
+- New HMS behaviours need staging verification: maintenance mode returns 503 to non-super-admin roles; inactive schools return 403.
+- Nothing from maintenance/ has been built or run end to end. Firebase: not created, not deployed (see apphosting.yaml; needs login and billing approval).

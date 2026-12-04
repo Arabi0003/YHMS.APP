@@ -1,3 +1,5 @@
+> Yalerima Technologies Limited - Yalerima Hifz Management System (YHMS) and HIFZ-MAINTENANCE
+
 # CHANGELOG
 
 ## Unreleased
@@ -19,3 +21,11 @@
 ### Added (maintenance Stages 8-9 slice)
 - Staff/role management, session management, step-up re-verification, password change, forced first-login change, new-IP alert.
 - Migration `023_maintenance_security_ext.sql`; terminal `enroll-owner` and `reset-password` tools; `policy.ts` (+9 tests).
+
+### Maintenance: brand, registry, health, HMS controls (2026-12-04)
+- Brand: Electric Blue / Electric Green / White design system, official logo, company attribution "Yalerima Technologies Limited".
+- New pages: HMS management, Qur'an integrity, System health, Features, Security and audit.
+- Feature registry: 72 documented entries; only 2 are switchable because only 2 are read by running code
+  (`hms.chatbot.enabled` in /api/chat, `hms.maintenance_mode` in school-guard). School activation is enforced by school-guard.
+- Migration 024 (feature state, health history). HMS: `src/lib/features.ts`; school-guard refuses inactive schools and honours maintenance mode.
+- Tests: 28 passing (`cd maintenance && npm test`). Not run: build, typecheck, lint, login/MFA end to end.

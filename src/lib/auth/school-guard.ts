@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin-server";
+import { isFeatureEnabled } from "@/lib/features";
 
 /**
  * Central server-side authentication + authorization guard for API routes that
@@ -112,6 +113,11 @@ export async function requireSchoolAccess(
 
   const isSuperAdmin = role === "super_admin";
 
+  // Maintenance mode (switched from HIFZ-MAINTENANCE): only platform owners keep access.
+  if (!isSuperAdmin && (await isFeatureEnabled("hms.maintenance_mode"))) {
+    return fail(503, "The system is undergoing maintenance. Please try again shortly.");
+  }
+
   // Reference data (e.g. Qur'an text) needs authentication but no school.
   if (!schoolScoped) {
     return { ok: true, user, role, admin, school: { id: "" }, isSuperAdmin };
@@ -140,12 +146,18 @@ export async function requireSchoolAccess(
   );
   if (allowed.length === 0) return fail(403, "No school is assigned to your account.");
 
+  let chosen: string;
   if (requested) {
     if (!allowed.includes(requested)) return fail(403, "You do not have access to this school.");
-    return { ok: true, user, role, admin, school: { id: requested }, isSuperAdmin };
+    chosen = requested;
+  } else {
+    if (allowed.length > 1) return fail(400, "schoolId is required.");
+    chosen = allowed[0];
   }
-  if (allowed.length > 1) return fail(400, "schoolId is required.");
-  return { ok: true, user, role, admin, school: { id: allowed[0] }, isSuperAdmin };
+  // Deactivated schools (set from HIFZ-MAINTENANCE or the HMS) are refused.
+  const { data: sch } = await admin.from("schools").select("status").eq("id", chosen).maybeSingle();
+  if (!sch || sch.status !== "active") return fail(403, "This school is inactive.");
+  return { ok: true, user, role, admin, school: { id: chosen }, isSuperAdmin };
 }
 
 /**

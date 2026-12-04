@@ -1,0 +1,19 @@
+# Firebase App Hosting config for HIFZ-MAINTENANCE ONLY (separate from the main HMS). No secret values live here:
+# secrets are stored in Google Cloud Secret Manager and referenced by name. Not deployed yet.
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 2
+env:
+  - variable: NEXT_PUBLIC_SUPABASE_URL
+    value: https://xbyalyffaebgxrsotdru.supabase.co
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    secret: maint-supabase-publishable-key
+  - variable: SUPABASE_SECRET_KEY
+    secret: maint-supabase-secret-key
+    availability: [RUNTIME]
+  - variable: MAINT_ENC_KEY
+    secret: maint-enc-key
+    availability: [RUNTIME]

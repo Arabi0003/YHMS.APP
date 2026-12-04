@@ -29,7 +29,7 @@ export default async function Console() {
     <Shell me={me.staff} active="overview">
         <h1>Overview</h1>
         <div className="grid">
-          <div className="stat"><small>HMS database</small><b><span className={`pill ${hms.ok ? "ok" : "bad"}`}>{hms.ok ? "Reachable" : "Unreachable"}</span></b><small>{hms.ok ? `${hms.ms} ms · ${hms.schools} school(s)` : "check credentials"}</small></div>
+          <div className="stat accent"><small>HMS database</small><b><span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><span className={`dot ${hms.ok ? "" : "off"}`} />{hms.ok ? "Reachable" : "Unreachable"}</span></b><small>{hms.ok ? `${hms.ms} ms · ${hms.schools} school(s)` : "check credentials"}</small></div>
           <div className="stat"><small>Active staff sessions</small><b>{sessions.count ?? 0}</b></div>
           <div className="stat"><small>Failed sign-ins (24 h)</small><b>{fails.count ?? 0}</b></div>
           <div className="stat"><small>Staff accounts</small><b>{people.length}</b></div>

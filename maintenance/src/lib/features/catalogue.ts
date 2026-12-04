@@ -1,0 +1,115 @@
+// HIFZ-MAINTENANCE feature registry (definitions). Runtime on/off state lives in public.maint_feature_state.
+// HONESTY RULES (enforced by tests):
+//  - Only `wired: true` controls can be switched; each names the code that reads it (`impl`).
+//  - `implemented` + not wired = enforced in code, shown as locked (e.g. mandatory MFA). It is NOT a switch.
+//  - `planned` / `requires_*` entries are documentation of intended capability and can never be toggled.
+export type Role = "owner" | "developer" | "maintenance_admin" | "auditor";
+export type Kind = "flag" | "config" | "permission" | "entitlement" | "operational" | "security" | "deployment" | "experimental";
+export type Status = "implemented" | "planned" | "requires_deploy" | "requires_infra";
+export type Category =
+  | "Security" | "Authentication" | "Staff and roles" | "HMS platform" | "Schools and campuses" | "Subscriptions"
+  | "Students and parents" | "Teachers and classes" | "Attendance" | "Hifz" | "Murajaah" | "Qur'an content"
+  | "Assessment and reports" | "Notifications" | "Storage" | "Database" | "Monitoring" | "Releases"
+  | "Android" | "iOS" | "Deployment" | "Backups" | "Integrations" | "Audit";
+
+export type Feature = {
+  id: string; name: string; description: string; category: Category; kind: Kind;
+  scope: "hms" | "maintenance" | "school" | "platform";
+  status: Status; wired: boolean; defaultEnabled?: boolean; minRole: Role;
+  dependsOn?: string[]; impl: string;
+};
+
+const O: Role = "owner", D: Role = "developer", M: Role = "maintenance_admin";
+type Opt = { wired?: boolean; def?: boolean; deps?: string[] };
+const f = (id: string, name: string, description: string, category: Category, kind: Kind, scope: Feature["scope"],
+  status: Status, minRole: Role, impl: string, o: Opt = {}): Feature =>
+  ({ id, name, description, category, kind, scope, status, wired: !!o.wired, defaultEnabled: o.def, minRole, dependsOn: o.deps, impl });
+
+export const FEATURES: Feature[] = [
+  // ---- Wired, switchable controls (read by running code)
+  f("hms.chatbot.enabled", "Help chat assistant", "Turns the HMS keyword help assistant (/api/chat) on or off. When off the API answers 503.", "HMS platform", "flag", "hms", "implemented", D, "src/app/api/chat/route.ts via src/lib/features.ts", { wired: true, def: true }),
+  f("hms.maintenance_mode", "HMS maintenance mode", "Blocks school administrators, teachers and viewers from the privileged HMS API (503) while platform owners keep access. Use during migrations or incidents.", "HMS platform", "flag", "hms", "implemented", O, "src/lib/auth/school-guard.ts via src/lib/features.ts", { wired: true, def: false }),
+  // ---- Enforced in code, shown locked
+  f("security.mfa.mandatory", "Mandatory two-factor authentication", "Every maintenance account must enrol a TOTP authenticator; no console access before MFA.", "Authentication", "security", "maintenance", "implemented", O, "maintenance/src/lib/auth.ts requireStaff()"),
+  f("security.totp.replay_protection", "Authenticator code replay protection", "A time-step can be used once per account.", "Authentication", "security", "maintenance", "implemented", O, "api/auth/mfa/verify, api/auth/reverify"),
+  f("security.recovery_codes", "Single-use recovery codes", "Ten hashed codes issued at enrolment; each works once.", "Authentication", "security", "maintenance", "implemented", O, "api/auth/mfa/verify"),
+  f("security.password.policy", "Password policy", "Minimum 12 characters with upper-case, lower-case and a digit; scrypt hashing.", "Authentication", "security", "maintenance", "implemented", O, "src/lib/crypto.ts"),
+  f("security.password.forced_change", "Forced first-login password change", "Admin-created accounts cannot use the console until the temporary password is changed.", "Authentication", "security", "maintenance", "implemented", O, "src/lib/auth.ts requireStaff()"),
+  f("security.login.rate_limit", "Login and MFA rate limiting", "5 failed attempts per account and 20 per IP in 15 minutes lock further attempts.", "Security", "security", "maintenance", "implemented", O, "src/lib/auth.ts isRateLimited()"),
+  f("security.session.timeouts", "Session timeouts", "30 minutes idle and 12 hours absolute; HttpOnly SameSite=Strict cookie.", "Security", "security", "maintenance", "implemented", O, "src/lib/auth.ts"),
+  f("security.reverify.sensitive", "Step-up re-verification", "Sensitive actions need a fresh authenticator code within 5 minutes.", "Security", "security", "maintenance", "implemented", O, "src/lib/policy.ts isFresh()"),
+  f("security.new_ip_alert", "New-IP sign-in alert", "Records a warning audit event when an account signs in from a never-seen IP.", "Security", "security", "maintenance", "implemented", O, "api/auth/login"),
+  f("security.audit.append_only", "Append-only audit trail", "Database trigger blocks update and delete of audit events.", "Audit", "security", "maintenance", "implemented", O, "database/022_maintenance_core.sql"),
+  f("staff.owner_only_management", "Owner-only staff management", "Only owners create, re-role, suspend, revoke or MFA-reset staff; never on themselves; last owner protected.", "Staff and roles", "permission", "maintenance", "implemented", O, "src/lib/policy.ts checkStaffAction()"),
+  f("staff.session_revocation", "Session revocation", "Staff revoke their own sessions; owners revoke anyone's (with step-up).", "Staff and roles", "permission", "maintenance", "implemented", O, "api/sessions"),
+  f("hms.school.activation", "School activation control", "Owners, developers and maintenance admins can activate or deactivate a school; inactive schools are refused by the HMS API.", "Schools and campuses", "operational", "hms", "implemented", M, "api/hms/schools/[id] + school-guard"),
+  f("quran.integrity.check", "Qur'an integrity verification", "Compares stored surahs and ayahs against the canonical 114 / 6,236 structure (read-only).", "Qur'an content", "operational", "hms", "implemented", M, "src/lib/quran-canon.ts"),
+  f("monitor.health.checks", "System health checks", "Real checks of database, auth, storage, HMS reachability and migration presence, stored as history.", "Monitoring", "operational", "platform", "implemented", M, "src/lib/health.ts"),
+  f("monitor.hms.overview", "HMS overview", "Live record counts across schools, users and learning activity (counts only, no personal data).", "HMS platform", "operational", "hms", "implemented", M, "console/hms"),
+  // ---- Planned: need new HMS modules (code + migrations)
+  f("schools.campuses", "Campus management", "Multiple campuses per school with scoped staff and reporting.", "Schools and campuses", "operational", "hms", "planned", O, "needs campuses table + HMS module (roadmap step 4)"),
+  f("schools.registration", "School registration workflow", "Create a school with profile, logo, primary administrator and plan in one flow.", "Schools and campuses", "operational", "hms", "planned", O, "HMS roadmap step 3"),
+  f("schools.logo_branding", "School logo and branding", "Per-school logo and institutional details.", "Schools and campuses", "config", "school", "requires_infra", O, "needs storage bucket + upload code"),
+  f("subs.plans", "Subscription plans", "Define plans, durations and feature entitlements.", "Subscriptions", "entitlement", "platform", "planned", O, "HMS roadmap step 5"),
+  f("subs.enforcement", "Subscription access enforcement", "Restrict school access by subscription status, with grace periods.", "Subscriptions", "entitlement", "platform", "planned", O, "HMS roadmap step 5; hooks into school-guard", { deps: ["hms.school.activation"] }),
+  f("subs.expiry_alerts", "Expiry notifications", "Notify administrators before a subscription expires.", "Subscriptions", "operational", "platform", "requires_infra", O, "needs subscriptions + email provider", { deps: ["subs.plans", "notify.email.delivery"] }),
+  f("subs.payment_records", "Payment records", "Record and verify school payments.", "Subscriptions", "operational", "platform", "planned", O, "needs payments table"),
+  f("students.import_export", "Student import and export", "Bulk CSV import with validation and export.", "Students and parents", "operational", "school", "planned", M, "needs HMS endpoint"),
+  f("students.transfer", "Student transfer between classes", "Audited class transfer preserving history.", "Students and parents", "operational", "school", "planned", M, "needs HMS endpoint"),
+  f("parents.portal", "Parent portal", "Guardians view their children's progress.", "Students and parents", "flag", "school", "planned", O, "no parent UI/login exists in HMS"),
+  f("students.portal", "Student portal", "Students view their own records.", "Students and parents", "flag", "school", "planned", O, "no student login exists in HMS"),
+  f("teachers.class_scoping", "Teacher class scoping", "Teachers limited to assigned classes in every API.", "Teachers and classes", "permission", "school", "planned", D, "HMS roadmap steps 7-9"),
+  f("teachers.portal", "Teacher portal", "Teacher-specific interface and login.", "Teachers and classes", "flag", "school", "planned", O, "HMS login currently admits super_admin only"),
+  f("classes.timetables", "Timetables", "Class and teacher timetables.", "Teachers and classes", "operational", "school", "planned", M, "no timetable tables"),
+  f("attendance.student", "Student attendance", "Daily attendance capture and statistics.", "Attendance", "operational", "school", "implemented", M, "api/admin/attendance (exists; UI completion pending)"),
+  f("attendance.teacher", "Teacher attendance", "Teacher attendance records.", "Attendance", "operational", "school", "planned", M, "no teacher attendance table"),
+  f("attendance.corrections", "Authorised attendance corrections", "Corrections with approval and history.", "Attendance", "operational", "school", "planned", M, "HMS roadmap step 9"),
+  f("hifz.targets", "Memorisation targets", "Targets and adjustments per student.", "Hifz", "operational", "school", "implemented", M, "api/admin/hifz/targets (now guarded)"),
+  f("hifz.daily_records", "Daily Hifz records", "Sabaq records and assessments.", "Hifz", "operational", "school", "implemented", M, "api/admin/hifz/daily-records (now guarded)"),
+  f("hifz.sabqi", "Sabqi tracking", "Distinct Sabqi (recent revision) stage.", "Hifz", "operational", "school", "planned", D, "not found as a distinct concept in HMS"),
+  f("hifz.examinations", "Hifz examinations", "Exam scheduling and results.", "Hifz", "operational", "school", "planned", M, "no exam tables"),
+  f("hifz.certificates", "Certificates and achievements", "Certificates for completed milestones.", "Hifz", "operational", "school", "planned", M, "no certificate tables"),
+  f("murajaah.plans", "Murajaah plans", "Revision plans and daily records.", "Murajaah", "operational", "school", "implemented", M, "api/admin/murajaah/* (RLS-only; guard migration pending)"),
+  f("murajaah.stability", "Retention stability tracking", "Per-juz stability states and heatmap.", "Murajaah", "operational", "school", "implemented", M, "student_murajaah_stability"),
+  f("risk.engine", "Student risk engine", "Explainable risk classification from recorded data.", "Assessment and reports", "operational", "school", "implemented", D, "api/admin/risk/evaluate (now guarded)"),
+  f("risk.configurable_thresholds", "Configurable risk thresholds", "School-level criteria for risk levels.", "Assessment and reports", "config", "school", "planned", D, "thresholds are in code today", { deps: ["risk.engine"] }),
+  f("reports.student", "Student reports", "Comprehensive individual report.", "Assessment and reports", "operational", "school", "planned", M, "HMS roadmap step 12"),
+  f("reports.class", "Class reports", "Class-level progress and attendance.", "Assessment and reports", "operational", "school", "planned", M, "HMS roadmap step 12"),
+  f("reports.school", "School reports", "School-wide analytics across campuses, classes, attendance and Hifz progress.", "Assessment and reports", "operational", "school", "planned", M, "HMS roadmap step 12"),
+  f("reports.pdf_excel_export", "PDF and Excel export", "Printable and spreadsheet exports.", "Assessment and reports", "operational", "school", "planned", M, "export formats exist in schema only"),
+  f("quran.content.corrections", "Controlled Qur'an text corrections", "Owner-approved, versioned corrections with rollback and full audit. Never edited casually.", "Qur'an content", "operational", "hms", "planned", O, "needs versioned content tables + approval flow", { deps: ["quran.integrity.check"] }),
+  f("quran.content.versioning", "Qur'an content versioning", "Version history of Qur'an datasets.", "Qur'an content", "operational", "hms", "planned", O, "needs version tables"),
+  f("quran.translations", "Translation resources", "Manage translation datasets.", "Qur'an content", "operational", "hms", "planned", D, "no translation tables"),
+  f("quran.recitation_audio", "Recitation audio resources", "Audio for reference recitation.", "Qur'an content", "operational", "hms", "requires_infra", D, "needs storage bucket"),
+  f("notify.email.delivery", "Email delivery", "Send security and maintenance email from the maintenance contact address.", "Notifications", "operational", "platform", "requires_infra", O, "needs SMTP credentials supplied by the owner"),
+  f("notify.security_alert_email", "Security alert emails", "Email the owner on suspicious sign-ins.", "Notifications", "operational", "maintenance", "requires_infra", O, "needs SMTP", { deps: ["notify.email.delivery", "security.new_ip_alert"] }),
+  f("notify.password_recovery_email", "Password recovery by email", "Verified email recovery for staff.", "Authentication", "operational", "maintenance", "requires_infra", O, "needs SMTP; terminal break-glass reset exists meanwhile", { deps: ["notify.email.delivery"] }),
+  f("notify.school_announcements", "School announcements", "Delivery to staff and parents.", "Notifications", "operational", "school", "planned", M, "dashboard_notifications has no delivery channel"),
+  f("storage.uploads", "File and audio uploads", "Storage buckets and policies for uploads.", "Storage", "operational", "hms", "requires_infra", D, "no buckets or upload code exist"),
+  f("storage.usage_monitoring", "Storage usage monitoring", "Track bucket size and growth.", "Storage", "operational", "platform", "requires_infra", M, "needs buckets", { deps: ["storage.uploads"] }),
+  f("db.migration_status", "Migration presence check", "Detects which migrations are applied (via sentinel tables/columns).", "Database", "operational", "platform", "implemented", D, "src/lib/health.ts"),
+  f("db.backup_records", "Backup records", "Record backups and their verification.", "Backups", "operational", "platform", "requires_infra", O, "needs backup tooling or Supabase management access"),
+  f("db.restore_runbook", "Recovery procedures", "Documented, tested recovery steps.", "Backups", "operational", "platform", "planned", O, "RECOVERY guide pending"),
+  f("db.migration_runner", "Controlled migration runner", "Apply reviewed migrations with approval.", "Database", "operational", "platform", "requires_infra", O, "needs Supabase management credentials; production needs explicit approval"),
+  f("release.records", "Release records", "Versions, notes, approvals, rollback records.", "Releases", "operational", "platform", "planned", D, "needs release tables"),
+  f("release.approval", "Release approval", "Owner approval gate before deployment.", "Releases", "permission", "platform", "planned", O, "needs release tables", { deps: ["release.records"] }),
+  f("android.release_management", "Android release management", "APK/AAB versions, update notices, download page.", "Android", "operational", "platform", "planned", D, "no mobile build yet"),
+  f("android.force_update", "Android forced update", "Require minimum app version.", "Android", "flag", "platform", "requires_deploy", D, "needs mobile client", { deps: ["android.release_management"] }),
+  f("ios.release_management", "iOS release management", "iOS build and TestFlight records.", "iOS", "operational", "platform", "planned", D, "no iOS build yet"),
+  f("deploy.firebase_app_hosting", "Firebase deployment", "Dedicated Firebase project for the maintenance app.", "Deployment", "deployment", "maintenance", "requires_infra", O, "needs Firebase login and Blaze billing approval"),
+  f("deploy.history", "Deployment history", "Record deployments per environment.", "Deployment", "operational", "platform", "planned", D, "needs deployment tables"),
+  f("integrations.hms_health_link", "HMS reachability check", "Checks the HMS site when HMS_BASE_URL is configured.", "Integrations", "operational", "platform", "implemented", M, "src/lib/health.ts"),
+  f("audit.export", "Audit export", "Export audit history for review.", "Audit", "operational", "maintenance", "planned", O, "not built"),
+  f("audit.access_reviews", "Access reviews", "Periodic review of staff roles.", "Staff and roles", "operational", "maintenance", "planned", O, "not built", { deps: ["staff.owner_only_management"] }),
+];
+
+export const byId = (id: string) => FEATURES.find((x) => x.id === id);
+const RANK: Record<Role, number> = { auditor: 0, maintenance_admin: 1, developer: 2, owner: 3 };
+
+/** Why a control cannot be switched by this role (null = it can). */
+export function toggleBlock(feature: Feature, role: Role): string | null {
+  if (!feature.wired) return feature.status === "implemented" ? "Enforced in code; not a switch." : `Not switchable: ${feature.status.replace("_", " ")}.`;
+  if (role === "auditor") return "Auditors are read-only.";
+  if (RANK[role] < RANK[feature.minRole]) return `Requires ${feature.minRole.replace("_", " ")} or higher.`;
+  return null;
+}

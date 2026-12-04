@@ -1,3 +1,5 @@
+> Yalerima Technologies Limited - Yalerima Hifz Management System (YHMS) and HIFZ-MAINTENANCE
+
 # ARCHITECTURE
 - Next.js 16 App Router, React 19, TypeScript, Tailwind 4, next-intl (en/ar RTL).
 - Supabase: Postgres + Auth + Realtime + RLS. Migrations in `database/NNN_*.sql` (apply in order; 021 is the latest).

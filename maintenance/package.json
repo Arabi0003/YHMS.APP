@@ -26,5 +26,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5"
-  }
+  },
+  "author": "Yalerima Technologies Limited",
+  "description": "HIFZ-MAINTENANCE: control and maintenance platform for the Yalerima Hifz Management System",
+  "license": "UNLICENSED"
 }

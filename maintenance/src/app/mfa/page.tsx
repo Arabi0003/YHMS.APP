@@ -1,6 +1,7 @@
 "use client";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { AuthFrame, Brand } from "@/components/Brand";
 
 function Mfa() {
   const mode = useSearchParams().get("mode") === "enroll" ? "enroll" : "verify";
@@ -33,22 +34,22 @@ function Mfa() {
   }
 
   if (recovery) return (
-    <div className="center"><div className="card">
-      <div className="brand"><i /> Hifz-Maintenance</div>
+    <AuthFrame><div className="card">
+      <Brand />
       <h1>Save your recovery codes</h1>
       <p className="sub">Each code works once if you lose your authenticator. They are shown only now. Store them offline.</p>
       <div className="codes">{recovery.map((c) => <span key={c}>{c}</span>)}</div>
       <button onClick={() => (window.location.href = "/console")}>I have saved them</button>
-    </div></div>
+    </div></AuthFrame>
   );
 
   return (
-    <div className="center"><form className="card" onSubmit={submit}>
-      <div className="brand"><i /> Hifz-Maintenance</div>
+    <AuthFrame><form className="card" onSubmit={submit}>
+      <Brand />
       <h1>{mode === "enroll" ? "Set up two-factor authentication" : "Two-factor verification"}</h1>
       {mode === "enroll" ? (<>
         <p className="sub">Scan with Google Authenticator or Microsoft Authenticator, then enter the 6-digit code.</p>
-        {qr && <img src={qr} alt="Authenticator QR code" width={220} height={220} style={{ display: "block", margin: "0 auto 10px", borderRadius: 8 }} />}
+        {qr && <img className="qr" src={qr} alt="Authenticator QR code" width={220} height={220} />}
         {secret && <><label>Or enter this key manually</label><div className="secret">{secret}</div></>}
       </>) : <p className="sub">{useRecovery ? "Enter one of your recovery codes." : "Enter the 6-digit code from your authenticator app."}</p>}
       <label htmlFor="c">{useRecovery ? "Recovery code" : "6-digit code"}</label>
@@ -58,7 +59,7 @@ function Mfa() {
       <button disabled={busy}>{busy ? "Verifying…" : "Verify"}</button>
       {mode === "verify" && <button type="button" className="ghost" onClick={() => { setUseRecovery(!useRecovery); setCode(""); setErr(""); }}>
         {useRecovery ? "Use authenticator code" : "Use a recovery code"}</button>}
-    </form></div>
+    </form></AuthFrame>
   );
 }
 export default function Page() { return <Suspense><Mfa /></Suspense>; }

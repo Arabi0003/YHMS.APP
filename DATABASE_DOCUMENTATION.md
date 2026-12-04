@@ -1,3 +1,5 @@
+> Yalerima Technologies Limited - Yalerima Hifz Management System (YHMS) and HIFZ-MAINTENANCE
+
 # DATABASE DOCUMENTATION
 Migrations 001-021 in `database/`. Core: schools, school_memberships, user_roles, students, teachers, parents,
 parent_student_links, classes, student_class_enrolments, school_groups, group_memberships, attendance_records,
