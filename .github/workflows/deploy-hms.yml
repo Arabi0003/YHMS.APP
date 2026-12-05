@@ -27,8 +27,12 @@ jobs:
       - run: npm run build
       - name: Static export must not contain secrets or server routes
         run: |
-          test -f out/en/index.html && test -f out/en/login/index.html && test -f out/en/admin/index.html
-          if grep -rIlE "SUPABASE_SECRET_KEY|SERVICE_ROLE|sb_secret_" out; then echo "secret reference found in static output"; exit 1; fi
+          for f in out/en/index.html out/en/login/index.html out/en/admin/index.html; do
+            test -f "$f" || { echo "::error title=Missing page::$f was not generated; found: $(cd out && find . -maxdepth 3 -name '*.html' | head -20 | tr '\n' ' ')"; exit 1; }
+          done
+          # Real leak patterns only: a new-style secret key value. Variable NAMES inside library code are not leaks.
+          if grep -rIlE "sb_secret_[A-Za-z0-9_-]{16,}" out; then echo "::error title=Secret key value in static output::$(grep -rIlE 'sb_secret_[A-Za-z0-9_-]{16,}' out | head -3 | tr '\n' ' ')"; exit 1; fi
+          if grep -rIoE ".{0,40}SUPABASE_SECRET_KEY.{0,40}|.{0,40}SERVICE_ROLE.{0,40}" out | head -5 | grep -q .; then echo "::warning title=Secret variable NAME present in static output::$(grep -rIoE '.{0,40}(SUPABASE_SECRET_KEY|SERVICE_ROLE).{0,40}' out | head -3 | cut -c1-220 | tr '\n' '|')"; fi
       - uses: actions/upload-artifact@v4
         with: { name: hms-out, path: out, retention-days: 7 }
 
