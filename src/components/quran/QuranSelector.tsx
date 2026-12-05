@@ -20,6 +20,7 @@ import {
   parseQuranQuery,
   QuranRangeResolution
 } from "@/lib/quran-engine";
+import { apiFetch } from "@/lib/api-client";
 
 export type SelectionMode = "range" | "page" | "division" | "search";
 export type DivisionType = "juz" | "hizb" | "rub";
@@ -89,7 +90,7 @@ export function QuranSelector({
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch("/api/admin/quran/resolve", {
+        const res = await apiFetch("/api/admin/quran/resolve", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...payload, mushafCode: initialMushafCode })

@@ -6,6 +6,7 @@ import {
   ChevronLeft, ChevronRight, Loader2, AlertTriangle, Save,
   BarChart3, ClipboardList, Users,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 /* ── Types ─────────────────────────────────────────────── */
 interface ClassItem {
@@ -142,7 +143,7 @@ export default function AttendanceManagement({ locale }: { locale: string }) {
   /* ── Data loaders ──────────────────────────────────────── */
   const loadClasses = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/classes");
+      const res = await apiFetch("/api/admin/classes");
       if (!res.ok) return;
       const json = await res.json();
       setClasses(json.classes ?? []);
@@ -152,7 +153,7 @@ export default function AttendanceManagement({ locale }: { locale: string }) {
   const loadStudents = useCallback(async (classId: string) => {
     if (!classId) { setStudents([]); return; }
     try {
-      const res = await fetch(`/api/admin/class-enrolments?classId=${classId}`);
+      const res = await apiFetch(`/api/admin/class-enrolments?classId=${classId}`);
       if (!res.ok) return;
       const json = await res.json();
       const enrolled = (json.enrolments ?? [])
@@ -160,7 +161,7 @@ export default function AttendanceManagement({ locale }: { locale: string }) {
         .map((e: { students: StudentItem }) => e.students);
       setStudents(enrolled);
       // Pre-fill marks from existing records
-      const attRes = await fetch(`/api/admin/attendance?classId=${classId}&date=${selectedDate}`);
+      const attRes = await apiFetch(`/api/admin/attendance?classId=${classId}&date=${selectedDate}`);
       if (attRes.ok) {
         const attJson = await attRes.json();
         const m: Record<string, StatusKey> = {};
@@ -177,7 +178,7 @@ export default function AttendanceManagement({ locale }: { locale: string }) {
 
   const loadStats = useCallback(async () => {
     try {
-      const res = await fetch(`/api/admin/attendance/stats?date=${selectedDate}`);
+      const res = await apiFetch(`/api/admin/attendance/stats?date=${selectedDate}`);
       if (!res.ok) return;
       const json = await res.json();
       setStats(json);
@@ -191,7 +192,7 @@ export default function AttendanceManagement({ locale }: { locale: string }) {
       if (selectedClass) params.set("classId", selectedClass);
       params.set("from", (() => { const d = new Date(); d.setDate(d.getDate() - 30); return d.toISOString().split("T")[0]; })());
       params.set("to", selectedDate);
-      const res = await fetch(`/api/admin/attendance?${params}`);
+      const res = await apiFetch(`/api/admin/attendance?${params}`);
       if (!res.ok) throw new Error();
       const json = await res.json();
       setRecords(json.records ?? []);
@@ -217,7 +218,7 @@ export default function AttendanceManagement({ locale }: { locale: string }) {
         status: marks[s.id] ?? "present",
         notes: notesMap[s.id] || undefined,
       }));
-      const res = await fetch("/api/admin/attendance", {
+      const res = await apiFetch("/api/admin/attendance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ classId: selectedClass, date: selectedDate, records: recs }),

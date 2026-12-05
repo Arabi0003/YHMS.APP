@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { BookOpen, Loader2, AlertCircle } from "lucide-react";
 import { formatQuranReference, toArabicNumerals } from "@/lib/quran-engine";
+import { apiFetch } from "@/lib/api-client";
 
 interface QuranAyahItem {
   id: string;
@@ -57,7 +58,7 @@ export function QuranTextPreview({
       try {
         const sEnd = surahEnd || surahStart;
         const aEnd = ayahEnd || ayahStart;
-        const res = await fetch(
+        const res = await apiFetch(
           `/api/admin/quran/ayahs?surahStart=${surahStart}&ayahStart=${ayahStart}&surahEnd=${sEnd}&ayahEnd=${aEnd}&limit=${maxAyahs}`
         );
         const json = await res.json();

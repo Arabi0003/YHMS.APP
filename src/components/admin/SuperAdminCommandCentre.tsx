@@ -18,6 +18,7 @@ import {
   Activity,
   AlertTriangle
 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 interface Props {
   locale: string;
@@ -62,7 +63,7 @@ export default function SuperAdminCommandCentre({ locale }: Props) {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/admin/super/overview");
+      const res = await apiFetch("/api/admin/super/overview");
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "Failed to load command centre data");
       setData(json);

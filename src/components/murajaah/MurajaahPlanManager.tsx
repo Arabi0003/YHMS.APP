@@ -5,6 +5,7 @@ import { Repeat, Plus, Loader2, Calendar, CheckCircle2, AlertCircle } from "luci
 import { QuranSelector } from "@/components/quran/QuranSelector";
 import { QuranRangeResolution } from "@/lib/quran-engine";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { apiFetch } from "@/lib/api-client";
 
 interface MurajaahPlan {
   id: string;
@@ -56,7 +57,7 @@ export function MurajaahPlanManager({ locale = "en" }: { locale?: string }) {
           setSelectedStudentId(stData[0].id);
         }
 
-        const res = await fetch("/api/admin/murajaah/plans");
+        const res = await apiFetch("/api/admin/murajaah/plans");
         if (res.ok) {
           const pData = await res.json();
           setPlans(pData);
@@ -85,7 +86,7 @@ export function MurajaahPlanManager({ locale = "en" }: { locale?: string }) {
     setMessage(null);
 
     try {
-      const res = await fetch("/api/admin/murajaah/plans", {
+      const res = await apiFetch("/api/admin/murajaah/plans", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -111,7 +112,7 @@ export function MurajaahPlanManager({ locale = "en" }: { locale?: string }) {
       });
 
       // Refresh list
-      const fetchRes = await fetch("/api/admin/murajaah/plans");
+      const fetchRes = await apiFetch("/api/admin/murajaah/plans");
       if (fetchRes.ok) {
         setPlans(await fetchRes.json());
       }

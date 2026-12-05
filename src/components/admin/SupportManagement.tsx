@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import faqData from "@/data/support-faq.json";
+import { apiFetch } from "@/lib/api-client";
 
 interface SupportMessage {
   id: string;
@@ -174,7 +175,7 @@ export default function SupportManagement({ locale = "en" }: { locale?: string }
       if (filterStatus) sp.set("status", filterStatus);
       if (filterPriority) sp.set("priority", filterPriority);
       if (searchTerm) sp.set("search", searchTerm);
-      const res = await fetch(`/api/admin/support?${sp}`);
+      const res = await apiFetch(`/api/admin/support?${sp}`);
       if (res.ok) {
         const data = await res.json();
         setRequests(data.requests || []);
@@ -193,7 +194,7 @@ export default function SupportManagement({ locale = "en" }: { locale?: string }
 
   const fetchTicketDetail = async (id: string) => {
     try {
-      const res = await fetch(`/api/admin/support?id=${id}`);
+      const res = await apiFetch(`/api/admin/support?id=${id}`);
       if (res.ok) {
         const data = await res.json();
         setActiveTicket(data.request || null);
@@ -208,7 +209,7 @@ export default function SupportManagement({ locale = "en" }: { locale?: string }
     if (!subject || !description) return;
 
     try {
-      const res = await fetch("/api/admin/support", {
+      const res = await apiFetch("/api/admin/support", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subject, description, category, priority }),
@@ -230,7 +231,7 @@ export default function SupportManagement({ locale = "en" }: { locale?: string }
     if (!activeTicket || !replyMessage) return;
 
     try {
-      const res = await fetch("/api/admin/support", {
+      const res = await apiFetch("/api/admin/support", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -254,7 +255,7 @@ export default function SupportManagement({ locale = "en" }: { locale?: string }
   const handleStatusChange = async (newStatus: string) => {
     if (!activeTicket) return;
     try {
-      const res = await fetch("/api/admin/support", {
+      const res = await apiFetch("/api/admin/support", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: activeTicket.id, status: newStatus }),

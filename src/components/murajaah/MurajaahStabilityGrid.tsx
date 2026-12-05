@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { ShieldAlert, ShieldCheck, RefreshCw, Loader2 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 interface StabilityItem {
   id: string;
@@ -27,7 +28,7 @@ export function MurajaahStabilityGrid({
       if (!studentId) return;
       setLoading(true);
       try {
-        const res = await fetch(`/api/admin/murajaah/stability?student_id=${studentId}`);
+        const res = await apiFetch(`/api/admin/murajaah/stability?student_id=${studentId}`);
         if (res.ok) {
           const data = await res.json();
           setItems(data);

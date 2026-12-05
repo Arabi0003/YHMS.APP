@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { SURAHS, formatQuranRef } from "@/lib/quran";
+import { apiFetch } from "@/lib/api-client";
 
 interface Assignment {
   id: string;
@@ -182,7 +183,7 @@ export default function AssignmentManagement({ locale = "en" }: { locale?: strin
       if (filterCat) sp.set("category", filterCat);
       if (filterStatus) sp.set("status", filterStatus);
       if (searchTerm) sp.set("search", searchTerm);
-      const res = await fetch(`/api/admin/assignments?${sp}`);
+      const res = await apiFetch(`/api/admin/assignments?${sp}`);
       if (res.ok) {
         const data = await res.json();
         setAssignments(data.assignments || []);
@@ -196,7 +197,7 @@ export default function AssignmentManagement({ locale = "en" }: { locale?: strin
 
   const fetchSubmissions = useCallback(async () => {
     try {
-      const res = await fetch(`/api/admin/assignments/submissions?status=submitted`);
+      const res = await apiFetch(`/api/admin/assignments/submissions?status=submitted`);
       if (res.ok) {
         const data = await res.json();
         setSubmissions(data.submissions || []);
@@ -228,7 +229,7 @@ export default function AssignmentManagement({ locale = "en" }: { locale?: strin
     const surahObj = SURAHS.find((s) => s.id === Number(selectedSurah));
 
     try {
-      const res = await fetch("/api/admin/assignments", {
+      const res = await apiFetch("/api/admin/assignments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -264,7 +265,7 @@ export default function AssignmentManagement({ locale = "en" }: { locale?: strin
 
     try {
       const overall = Math.round((Number(accuracy) + Number(fluency) + Number(tajweed)) / 3);
-      const res = await fetch("/api/admin/assignments/submissions", {
+      const res = await apiFetch("/api/admin/assignments/submissions", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

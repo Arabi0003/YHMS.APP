@@ -7,6 +7,7 @@ import {
   KeyRound, Mail, Trash2, Ban, ChevronDown, ChevronUp,
   LoaderCircle, CheckCircle2, XCircle, PauseCircle,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 /* ── Types ──────────────────────────────────────────────────────── */
 
@@ -80,7 +81,7 @@ export default function AdminsManagement({ locale }: { locale: string }) {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/admin/administrators", { cache: "no-store", credentials: "same-origin" });
+      const res = await apiFetch("/api/admin/administrators", { cache: "no-store", credentials: "same-origin" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Load failed");
       setAdmins(data.administrators ?? []);
@@ -98,7 +99,7 @@ export default function AdminsManagement({ locale }: { locale: string }) {
   async function patch(userId: string, action: string, extra: Record<string, unknown> = {}) {
     setSaving(true); setError(""); setNotice("");
     try {
-      const res = await fetch("/api/admin/administrators", {
+      const res = await apiFetch("/api/admin/administrators", {
         method: "PATCH", credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, action, ...extra }),
@@ -116,7 +117,7 @@ export default function AdminsManagement({ locale }: { locale: string }) {
     try {
       const p = new URLSearchParams({ userId });
       if (hard) p.set("hard", "true");
-      const res = await fetch(`/api/admin/administrators?${p}`, { method: "DELETE", credentials: "same-origin" });
+      const res = await apiFetch(`/api/admin/administrators?${p}`, { method: "DELETE", credentials: "same-origin" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Delete failed");
       setNotice(data.message || "Done");
@@ -133,7 +134,7 @@ export default function AdminsManagement({ locale }: { locale: string }) {
     setSaving(true); setError(""); setNotice("");
     const permissions = cPreset === "full" ? ALL_KEYS : cPreset === "readonly" ? READ_KEYS : cCustom;
     try {
-      const res = await fetch("/api/admin/administrators", {
+      const res = await apiFetch("/api/admin/administrators", {
         method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: cEmail, displayName: cName, temporaryPassword: cPw, permissions }),

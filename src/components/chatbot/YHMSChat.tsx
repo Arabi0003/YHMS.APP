@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { X, Send, MessageCircle, Loader2, Minimize2, Maximize2 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 interface Msg { role: "user" | "bot"; text: string }
 
@@ -28,7 +29,7 @@ export default function YHMSChat({ locale = "en" }: { locale?: string }) {
     setMsgs(p => [...p, { role: "user", text }]);
     setTyping(true);
     try {
-      const res = await fetch("/api/chat", {
+      const res = await apiFetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, locale }),

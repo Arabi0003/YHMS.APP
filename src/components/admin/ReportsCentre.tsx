@@ -17,6 +17,7 @@ import {
   ChevronDown,
   RefreshCw
 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 interface Props {
   locale: string;
@@ -81,7 +82,7 @@ export default function ReportsCentre({ locale }: Props) {
   useEffect(() => {
     async function loadClasses() {
       try {
-        const res = await fetch("/api/admin/classes");
+        const res = await apiFetch("/api/admin/classes");
         const json = await res.json();
         if (json.ok && Array.isArray(json.classes)) {
           setClasses(json.classes.map((c: any) => ({ id: c.id, name: c.name })));
@@ -104,7 +105,7 @@ export default function ReportsCentre({ locale }: Props) {
       if (dateTo) params.set("dateTo", dateTo);
       if (searchQuery) params.set("search", searchQuery);
 
-      const res = await fetch(`/api/admin/reports?${params.toString()}`);
+      const res = await apiFetch(`/api/admin/reports?${params.toString()}`);
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "Failed to fetch reports");
 

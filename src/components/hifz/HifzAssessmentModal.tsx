@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Award, Loader2, X, CheckCircle, AlertTriangle } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 interface HifzAssessmentModalProps {
   target: {
@@ -39,7 +40,7 @@ export function HifzAssessmentModal({
     setErrorMessage(null);
 
     try {
-      const res = await fetch("/api/admin/hifz/assessments", {
+      const res = await apiFetch("/api/admin/hifz/assessments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

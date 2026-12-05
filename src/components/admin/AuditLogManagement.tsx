@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { apiFetch } from "@/lib/api-client";
 
 interface AuditLog {
   id: string;
@@ -176,7 +177,7 @@ export default function AuditLogManagement() {
 
   const fetchLogs = useCallback(async () => {
     try {
-      const r = await fetch("/api/admin/audit?limit=50");
+      const r = await apiFetch("/api/admin/audit?limit=50");
       if (!r.ok) throw new Error("fetch failed");
       const d = await r.json();
       setLogs(d.logs || []);
@@ -193,7 +194,7 @@ export default function AuditLogManagement() {
       if (qAct) sp.set("action", qAct);
       if (qFrom) sp.set("date_from", qFrom);
       if (qTo) sp.set("date_to", qTo);
-      const r = await fetch(`/api/admin/audit?${sp}`);
+      const r = await apiFetch(`/api/admin/audit?${sp}`);
       if (!r.ok) throw new Error("fetch failed");
       const d = await r.json();
       setSLogs(d.logs || []);

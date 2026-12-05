@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { QuranSelector } from "@/components/quran/QuranSelector";
 import { QuranRangeResolution } from "@/lib/quran-engine";
+import { apiFetch } from "@/lib/api-client";
 
 interface StudentRosterItem {
   student_id: string;
@@ -57,7 +58,7 @@ export function BulkClassroomEntry() {
   useEffect(() => {
     async function fetchClasses() {
       try {
-        const res = await fetch("/api/admin/classes");
+        const res = await apiFetch("/api/admin/classes");
         const json = await res.json();
         if (json.classes && Array.isArray(json.classes)) {
           setClasses(json.classes);
@@ -80,7 +81,7 @@ export function BulkClassroomEntry() {
       setLoading(true);
       setStatusMessage(null);
       try {
-        const res = await fetch(`/api/admin/classes/roster?classId=${selectedClassId}&date=${recordDate}`);
+        const res = await apiFetch(`/api/admin/classes/roster?classId=${selectedClassId}&date=${recordDate}`);
         const json = await res.json();
         if (json.ok && Array.isArray(json.roster)) {
           setRoster(json.roster);
@@ -158,7 +159,7 @@ export function BulkClassroomEntry() {
     });
 
     try {
-      const res = await fetch("/api/admin/classes/bulk-daily", {
+      const res = await apiFetch("/api/admin/classes/bulk-daily", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

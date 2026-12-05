@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { QuranSelector } from "@/components/quran/QuranSelector";
 import { formatQuranReference, QuranRangeResolution } from "@/lib/quran-engine";
+import { apiFetch } from "@/lib/api-client";
 
 interface HifzTargetItem {
   id: string;
@@ -90,9 +91,9 @@ export function HifzTargetManager({ locale = "en", className = "" }: HifzTargetM
     setError(null);
     try {
       const [tRes, sRes, cRes] = await Promise.all([
-        fetch("/api/admin/hifz/targets?status=active"),
-        fetch("/api/admin/students"),
-        fetch("/api/admin/classes")
+        apiFetch("/api/admin/hifz/targets?status=active"),
+        apiFetch("/api/admin/students"),
+        apiFetch("/api/admin/classes")
       ]);
 
       const tJson = await tRes.json();
@@ -133,7 +134,7 @@ export function HifzTargetManager({ locale = "en", className = "" }: HifzTargetM
         return;
       }
       // Fetch students in selected class
-      const enrolRes = await fetch(`/api/admin/students?classId=${selectedClassId}`);
+      const enrolRes = await apiFetch(`/api/admin/students?classId=${selectedClassId}`);
       const enrolJson = await enrolRes.json();
       targetStudentIds = (enrolJson.students || []).map((s: any) => s.id);
 
@@ -148,7 +149,7 @@ export function HifzTargetManager({ locale = "en", className = "" }: HifzTargetM
     setSuccess(null);
 
     try {
-      const res = await fetch("/api/admin/hifz/targets", {
+      const res = await apiFetch("/api/admin/hifz/targets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

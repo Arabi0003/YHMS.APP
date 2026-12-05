@@ -6,6 +6,7 @@ import {
   LoaderCircle, AlertTriangle, ChevronLeft, ChevronRight, GraduationCap,
   UserPlus, Calendar, Globe, ArrowLeft, Eye, UserCheck, Clock,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 /* ── Types ────────────────────────────────────────────────────── */
 interface ClassItem {
@@ -223,7 +224,7 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
   const loadClasses = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/classes");
+      const res = await apiFetch("/api/admin/classes");
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
       setClasses(json.classes ?? []);
@@ -234,7 +235,7 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
   const loadGroups = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/groups");
+      const res = await apiFetch("/api/admin/groups");
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
       setGroups(json.groups ?? []);
@@ -245,8 +246,8 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
   const loadEnrolments = useCallback(async (classId: string) => {
     try {
       const [eRes, sRes] = await Promise.all([
-        fetch(`/api/admin/class-enrolments?classId=${classId}`),
-        fetch("/api/admin/students"),
+        apiFetch(`/api/admin/class-enrolments?classId=${classId}`),
+        apiFetch("/api/admin/students"),
       ]);
       const eJson = await eRes.json();
       if (eRes.ok) setEnrolments(eJson.enrolments ?? []);
@@ -306,7 +307,7 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
       const body = modal === "createClass"
         ? { name: form.name, code: form.code, description: form.description }
         : { id: form.id, name: form.name, code: form.code, description: form.description, status: form.status };
-      const res = await fetch("/api/admin/classes", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await apiFetch("/api/admin/classes", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!res.ok) throw new Error();
       showToast(modal === "createClass" ? t.classCreated : t.classUpdated, "ok");
       setModal(null);
@@ -323,7 +324,7 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
       const body = modal === "createGroup"
         ? { name: form.name, code: form.code, description: form.description }
         : { id: form.id, name: form.name, code: form.code, description: form.description, status: form.status };
-      const res = await fetch("/api/admin/groups", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await apiFetch("/api/admin/groups", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!res.ok) throw new Error();
       showToast(modal === "createGroup" ? t.groupCreated : t.groupUpdated, "ok");
       setModal(null);
@@ -335,7 +336,7 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
   const handleDeleteClass = async (id: string) => {
     if (!confirm(t.confirmDeleteClass)) return;
     try {
-      await fetch(`/api/admin/classes?id=${id}`, { method: "DELETE" });
+      await apiFetch(`/api/admin/classes?id=${id}`, { method: "DELETE" });
       showToast(t.classDeleted, "ok");
       loadClasses();
     } catch { showToast(t.error, "err"); }
@@ -344,7 +345,7 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
   const handleDeleteGroup = async (id: string) => {
     if (!confirm(t.confirmDeleteGroup)) return;
     try {
-      await fetch(`/api/admin/groups?id=${id}`, { method: "DELETE" });
+      await apiFetch(`/api/admin/groups?id=${id}`, { method: "DELETE" });
       showToast(t.groupDeleted, "ok");
       loadGroups();
     } catch { showToast(t.error, "err"); }
@@ -354,7 +355,7 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
     if (!selectedStudentId || !selectedClass) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/class-enrolments", {
+      const res = await apiFetch("/api/admin/class-enrolments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ studentId: selectedStudentId, classId: selectedClass.id }),
@@ -372,7 +373,7 @@ export default function ClassesGroupsModule({ locale }: { locale: string }) {
   const handleUnenrol = async (enrolId: string) => {
     if (!confirm(t.confirmUnenrol)) return;
     try {
-      await fetch(`/api/admin/class-enrolments?id=${enrolId}`, { method: "DELETE" });
+      await apiFetch(`/api/admin/class-enrolments?id=${enrolId}`, { method: "DELETE" });
       showToast(t.studentRemoved, "ok");
       if (selectedClass) loadEnrolments(selectedClass.id);
       loadClasses();

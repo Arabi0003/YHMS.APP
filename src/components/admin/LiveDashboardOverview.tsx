@@ -9,6 +9,7 @@ import {
   Users, BookOpen, CalendarCheck, ClipboardList, FileBarChart
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { apiFetch } from "@/lib/api-client";
 
 type Props = {
   locale: string;
@@ -40,7 +41,7 @@ export default function LiveDashboardOverview({ locale, onOpenModule }: Props) {
   useEffect(() => {
     async function loadCharts() {
       try {
-        const res = await fetch("/api/admin/analytics/charts?days=14");
+        const res = await apiFetch("/api/admin/analytics/charts?days=14");
         const json = await res.json();
         if (json.ok) {
           setAnalyticsData({

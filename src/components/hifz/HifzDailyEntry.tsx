@@ -5,6 +5,7 @@ import { BookOpen, Save, Loader2, AlertCircle, CheckCircle } from "lucide-react"
 import { QuranSelector } from "@/components/quran/QuranSelector";
 import { QuranTextPreview } from "@/components/quran/QuranTextPreview";
 import { QuranRangeResolution } from "@/lib/quran-engine";
+import { apiFetch } from "@/lib/api-client";
 
 interface HifzDailyEntryProps {
   studentId: string;
@@ -41,7 +42,7 @@ export function HifzDailyEntry({
     setMessage(null);
 
     try {
-      const res = await fetch("/api/admin/hifz/daily-records", {
+      const res = await apiFetch("/api/admin/hifz/daily-records", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -5,6 +5,7 @@ import {
   Plus, Search, Pencil, Trash2, X, Check,
   LoaderCircle, AlertTriangle, School,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api-client";
 
 interface School {
   id: string;
@@ -102,7 +103,7 @@ export default function SchoolsManagement({ locale }: { locale: string }) {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/schools");
+      const res = await apiFetch("/api/admin/schools");
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
       setSchools(json.schools ?? []);
@@ -148,7 +149,7 @@ export default function SchoolsManagement({ locale }: { locale: string }) {
       const body = modal === "add"
         ? { name: form.name, code: form.code, address: form.address, phone: form.phone, email: form.email }
         : { id: form.id, name: form.name, code: form.code, address: form.address, phone: form.phone, email: form.email, status: form.status };
-      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await apiFetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
       showToast(modal === "add" ? t.created : t.updated, "ok");
@@ -165,7 +166,7 @@ export default function SchoolsManagement({ locale }: { locale: string }) {
     if (!confirm(t.confirmDelete)) return;
     setDeleting(id);
     try {
-      const res = await fetch(`/api/admin/schools?id=${id}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/admin/schools?id=${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
       showToast(t.deleted, "ok");
       load();
