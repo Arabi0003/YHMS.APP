@@ -79,3 +79,6 @@ env.local
 
 # Stray env files
 local.env
+
+# static export output
+/out/

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LoginForm from "@/components/LoginForm";
+import { setRequestLocale } from "next-intl/server";
 
 export const metadata: Metadata = {
   title: "Login | Yalerima Hifz Management System",
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LoginPage() {
+export default async function LoginPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   return <LoginForm />;
 }

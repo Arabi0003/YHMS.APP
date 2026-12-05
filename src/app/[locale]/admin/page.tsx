@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { setRequestLocale } from "next-intl/server";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 import DashboardSkeleton from "@/components/admin/DashboardSkeleton";
 
@@ -18,6 +19,7 @@ export default async function AdminPage({
   if (locale !== "en" && locale !== "ar") {
     return null;
   }
+  setRequestLocale(locale);
 
   return (
     <Suspense fallback={<DashboardSkeleton locale={locale} />}>

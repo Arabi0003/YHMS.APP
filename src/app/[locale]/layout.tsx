@@ -17,6 +17,8 @@ export const metadata: Metadata = {
     "A modern platform for managing Hifz learning, students, teachers, and families.",
 };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
