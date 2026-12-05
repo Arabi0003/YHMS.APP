@@ -4,7 +4,7 @@ import type { Staff } from "@/lib/auth";
 import { Brand, COMPANY } from "@/components/Brand";
 
 const ROLE_LABEL = { owner: "Owner", developer: "Developer", maintenance_admin: "Maintenance administrator", auditor: "Auditor" } as const;
-export type NavKey = "overview" | "hms" | "quran" | "health" | "features" | "security" | "staff" | "sessions" | "account";
+export type NavKey = "overview" | "hms" | "quran" | "health" | "features" | "security" | "staff" | "sessions" | "account" | "policy" | "settings" | `m_${string}`;
 
 export default function Shell({ me, active, children }: { me: Staff; active: NavKey; children: ReactNode }) {
   const nav: [NavKey, string, string, boolean][] = [
@@ -13,9 +13,17 @@ export default function Shell({ me, active, children }: { me: Staff; active: Nav
     ["quran", "/console/quran", "Qur'an integrity", true],
     ["health", "/console/health", "System health", true],
     ["features", "/console/features", "Features", true],
+    ["m_releases", "/console/m/releases", "Releases", true],
+    ["m_deployments", "/console/m/deployments", "Deployments", true],
+    ["policy", "/console/policy", "App versions", true],
+    ["m_incidents", "/console/m/incidents", "Incidents", true],
+    ["m_tasks", "/console/m/tasks", "Tasks", true],
+    ["m_windows", "/console/m/windows", "Maintenance windows", true],
+    ["m_backups", "/console/m/backups", "Backups", true],
     ["security", "/console/security", "Security and audit", true],
     ["staff", "/console/staff", "Staff and roles", me.role === "owner"],
     ["sessions", "/console/sessions", "Sessions", true],
+    ["settings", "/console/settings", "Settings", true],
     ["account", "/console/account", "My account", true],
   ];
   return (

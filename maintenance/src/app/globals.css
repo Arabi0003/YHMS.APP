@@ -51,8 +51,8 @@ a{color:var(--blue)}h1,h2,h3{margin:0;letter-spacing:-.02em}h1{font-size:1.6rem}
 
 /* forms */
 label{display:block;font-size:.8rem;font-weight:600;color:var(--mute);margin:14px 0 6px}
-input,select{width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;min-height:46px;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px var(--ring)}
+input,select,textarea{width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;min-height:46px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px var(--ring)}
 button{margin-top:16px;width:100%;min-height:46px;padding:11px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 20px -8px rgba(20,86,255,.6);transition:transform .12s,filter .15s}
 button:hover{filter:brightness(1.06)}button:active{transform:scale(.985)}button:disabled{opacity:.6;cursor:wait}
 button.ghost{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
@@ -99,3 +99,13 @@ th{color:var(--mute);font-weight:600;background:var(--blue-soft);font-size:.74re
   .side .who{margin:0 0 0 auto;border:0;padding:0;display:flex;align-items:center;gap:10px}.side .who br,.side .who .rl{display:none}
   .side .who button{margin:0;width:auto;padding:6px 12px;min-height:36px}
   main{padding:18px 14px 32px}h1{font-size:1.35rem}}
+
+textarea{min-height:84px;resize:vertical;font:inherit}
+.pill.bad,.pill.failed,.pill.rejected,.pill.critical,.pill.rolled_back,.pill.failed_verification{background:#fde8e8;color:var(--bad)}
+.pill.released,.pill.approved,.pill.succeeded,.pill.resolved,.pill.done,.pill.verified,.pill.completed{background:var(--green-soft);color:var(--ok)}
+.pill.pending_approval,.pill.high,.pill.investigating,.pill.doing,.pill.started{background:#fff4e0;color:#8a5a00}
+.formcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 18px 18px;margin:0 0 22px;max-width:640px}
+.navsep{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:12px 12px 2px;font-weight:700}
+.rowact{display:flex;gap:6px;flex-wrap:wrap}
+.alert-ok,.alert-warning,.alert-critical{border-radius:12px;padding:12px 14px;font-size:.85rem;margin:0 0 14px}
+.alert-ok{background:var(--green-soft);color:var(--ok)}.alert-warning{background:#fff4e0;color:#8a5a00}.alert-critical{background:#fde8e8;color:var(--bad)}

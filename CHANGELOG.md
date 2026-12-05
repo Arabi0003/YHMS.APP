@@ -2,6 +2,18 @@
 
 # CHANGELOG
 
+## Unreleased: HIFZ-MAINTENANCE operations module
+
+Added (maintenance app, migration `database/025_maintenance_operations.sql`, NOT applied anywhere):
+- Releases (draft, approval by owner, release, rollback with reason), deployments (production needs an approved release),
+  incidents, maintenance tasks, maintenance windows, backup records with verification, app version policy for Android/iOS,
+  editable settings, ops summary and backup/incident banners on the overview.
+- Public read-only endpoints `/api/public/app-version` and `/api/public/status` (only these are cacheable; all else `no-store`).
+- Feature registry: 94 entries, 54 implemented, 2 switchable.
+
+Verification status: 38 unit tests pass (workflow rules, validation, settings, backup alert, version decision, catalogue).
+Not yet verified: `next build`, typecheck, lint, routes/pages at runtime, migration 025 against a database.
+
 ## Unreleased
 ### Security (Phase 2 Step 1)
 - Added `src/lib/auth/school-guard.ts` (authentication, role and school-scope enforcement).

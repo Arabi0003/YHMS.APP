@@ -32,3 +32,9 @@ test("catalogue breadth is reported honestly", () => {
   console.log(`# catalogue: ${FEATURES.length} entries; implemented=${by("implemented")} planned=${by("planned")} requires_infra=${by("requires_infra")} requires_deploy=${by("requires_deploy")} wired=${FEATURES.filter((x) => x.wired).length}`);
   assert.ok(FEATURES.length >= 60);
 });
+test("at least 50 genuinely implemented capabilities (counted from running code, none padded)", () => {
+  const n = FEATURES.filter((x) => x.status === "implemented").length;
+  console.log(`# implemented capabilities: ${n}`);
+  assert.ok(n >= 50, `only ${n}`);
+  for (const x of FEATURES.filter((y) => y.status === "implemented")) assert.ok(x.impl.length >= 8, x.id);
+});

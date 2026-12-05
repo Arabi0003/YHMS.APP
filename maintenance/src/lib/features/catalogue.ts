@@ -10,7 +10,7 @@ export type Category =
   | "Security" | "Authentication" | "Staff and roles" | "HMS platform" | "Schools and campuses" | "Subscriptions"
   | "Students and parents" | "Teachers and classes" | "Attendance" | "Hifz" | "Murajaah" | "Qur'an content"
   | "Assessment and reports" | "Notifications" | "Storage" | "Database" | "Monitoring" | "Releases"
-  | "Android" | "iOS" | "Deployment" | "Backups" | "Integrations" | "Audit";
+  | "Android" | "iOS" | "Deployment" | "Backups" | "Integrations" | "Audit" | "Operations";
 
 export type Feature = {
   id: string; name: string; description: string; category: Category; kind: Kind;
@@ -88,19 +88,42 @@ export const FEATURES: Feature[] = [
   f("storage.uploads", "File and audio uploads", "Storage buckets and policies for uploads.", "Storage", "operational", "hms", "requires_infra", D, "no buckets or upload code exist"),
   f("storage.usage_monitoring", "Storage usage monitoring", "Track bucket size and growth.", "Storage", "operational", "platform", "requires_infra", M, "needs buckets", { deps: ["storage.uploads"] }),
   f("db.migration_status", "Migration presence check", "Detects which migrations are applied (via sentinel tables/columns).", "Database", "operational", "platform", "implemented", D, "src/lib/health.ts"),
-  f("db.backup_records", "Backup records", "Record backups and their verification.", "Backups", "operational", "platform", "requires_infra", O, "needs backup tooling or Supabase management access"),
+  f("db.backup_records", "Backup records", "Record backups taken and whether a restore test verified them. Records evidence only; it does not take backups.", "Backups", "operational", "platform", "implemented", O, "backups module with verification"),
   f("db.restore_runbook", "Recovery procedures", "Documented, tested recovery steps.", "Backups", "operational", "platform", "planned", O, "RECOVERY guide pending"),
   f("db.migration_runner", "Controlled migration runner", "Apply reviewed migrations with approval.", "Database", "operational", "platform", "requires_infra", O, "needs Supabase management credentials; production needs explicit approval"),
-  f("release.records", "Release records", "Versions, notes, approvals, rollback records.", "Releases", "operational", "platform", "planned", D, "needs release tables"),
-  f("release.approval", "Release approval", "Owner approval gate before deployment.", "Releases", "permission", "platform", "planned", O, "needs release tables", { deps: ["release.records"] }),
-  f("android.release_management", "Android release management", "APK/AAB versions, update notices, download page.", "Android", "operational", "platform", "planned", D, "no mobile build yet"),
+  f("release.records", "Release records", "Versions, notes, approvals, rollback records.", "Releases", "operational", "platform", "implemented", D, "maintenance/src/lib/modules/core.ts (releases), api/m/[module]"),
+  f("release.approval", "Release approval", "Owner approval gate before deployment.", "Releases", "permission", "platform", "implemented", O, "core.ts planAction: owner-only approve with step-up", { deps: ["release.records"] }),
+  f("android.release_management", "Android release management", "APK/AAB versions, update notices, download page.", "Android", "operational", "platform", "implemented", D, "releases module (platform=android) + app version policy"),
   f("android.force_update", "Android forced update", "Require minimum app version.", "Android", "flag", "platform", "requires_deploy", D, "needs mobile client", { deps: ["android.release_management"] }),
-  f("ios.release_management", "iOS release management", "iOS build and TestFlight records.", "iOS", "operational", "platform", "planned", D, "no iOS build yet"),
+  f("ios.release_management", "iOS release management", "iOS build and TestFlight records.", "iOS", "operational", "platform", "implemented", D, "releases module (platform=ios) + app version policy"),
   f("deploy.firebase_app_hosting", "Firebase deployment", "Dedicated Firebase project for the maintenance app.", "Deployment", "deployment", "maintenance", "requires_infra", O, "needs Firebase login and Blaze billing approval"),
-  f("deploy.history", "Deployment history", "Record deployments per environment.", "Deployment", "operational", "platform", "planned", D, "needs deployment tables"),
+  f("deploy.history", "Deployment history", "Record deployments per environment.", "Deployment", "operational", "platform", "implemented", D, "deployments module, api/m/deployments"),
   f("integrations.hms_health_link", "HMS reachability check", "Checks the HMS site when HMS_BASE_URL is configured.", "Integrations", "operational", "platform", "implemented", M, "src/lib/health.ts"),
   f("audit.export", "Audit export", "Export audit history for review.", "Audit", "operational", "maintenance", "planned", O, "not built"),
   f("audit.access_reviews", "Access reviews", "Periodic review of staff roles.", "Staff and roles", "operational", "maintenance", "planned", O, "not built", { deps: ["staff.owner_only_management"] }),
+  // ---- Operations module (migration 025)
+  f("ops.incidents.tracking", "Incident tracking", "Open, investigate and resolve operational incidents; resolving needs a written resolution.", "Operations", "operational", "platform", "implemented", M, "api/m/incidents; core.ts incidents module"),
+  f("ops.incidents.severity", "Incident severity levels", "Low, medium, high and critical severities; open critical incidents raise a banner on the overview.", "Operations", "operational", "platform", "implemented", M, "console/page.tsx"),
+  f("ops.tasks.assignment", "Maintenance task assignment", "Create tasks and assign them to active staff; the server verifies the assignee.", "Operations", "operational", "maintenance", "implemented", M, "api/m/tasks"),
+  f("ops.tasks.due_dates", "Task due dates and completion", "Optional due dates and an automatic completion timestamp.", "Operations", "operational", "maintenance", "implemented", M, "core.ts tasks module"),
+  f("ops.windows.scheduling", "Maintenance window scheduling", "Schedule planned maintenance with start and end validation; owners and maintenance administrators only.", "Operations", "operational", "platform", "implemented", M, "api/m/windows"),
+  f("ops.windows.public_status", "Public maintenance status", "Active and upcoming windows and the maintenance-mode flag are published at /api/public/status without exposing staff or incident text.", "Operations", "operational", "platform", "implemented", M, "api/public/status"),
+  f("ops.settings.editable", "Editable operational settings", "Owner-only settings with validation and step-up; the backup warning threshold is read by the overview.", "Operations", "config", "maintenance", "implemented", O, "api/settings; console/settings"),
+  f("ops.overview.summary", "Operations overview", "Live counts of open incidents, releases awaiting approval, open tasks and the next window.", "Monitoring", "operational", "maintenance", "implemented", "auditor" as Role, "console/page.tsx"),
+  f("backups.verification_workflow", "Backup verification workflow", "Recorded backups are marked verified or failed with who and when; verified is only reachable from recorded or failed.", "Backups", "operational", "platform", "implemented", M, "core.ts backups module"),
+  f("backups.staleness_alert", "Stale backup warning", "Warns when no verified backup exists or the newest is older than the configured number of days.", "Backups", "operational", "platform", "implemented", M, "core.ts backupAlert()"),
+  f("release.rollback_records", "Release rollback records", "Rolling back a released version needs an owner, a written reason and a fresh authenticator code.", "Releases", "operational", "platform", "implemented", O, "core.ts releases rollback action"),
+  f("release.semver_validation", "Version format validation", "Release and policy versions must be valid semantic versions; duplicates per platform are rejected.", "Releases", "operational", "platform", "implemented", D, "core.ts validateFields; migration 025 unique(platform, version)"),
+  f("release.publish_stepup", "Step-up for publishing", "Marking a release as released needs re-verification and a prior owner approval.", "Releases", "security", "platform", "implemented", D, "core.ts releases publish action"),
+  f("deploy.production_guard", "Production deployment guard", "A production deployment can only be recorded for an approved or released release, with step-up.", "Deployment", "security", "platform", "implemented", D, "api/m/[module]/route.ts"),
+  f("android.version_policy", "Android version policy", "Publishes latest and minimum supported Android versions, an https update link and a message.", "Android", "config", "platform", "implemented", D, "api/policy/[platform]"),
+  f("ios.version_policy", "iOS version policy", "Publishes latest and minimum supported iOS versions, an https update link and a message.", "iOS", "config", "platform", "implemented", D, "api/policy/[platform]"),
+  f("api.public_app_version", "Public app-version endpoint", "Tells a client whether an update is available or required for its version; read-only and cacheable for 60 seconds.", "Integrations", "operational", "platform", "implemented", D, "api/public/app-version"),
+  f("security.workflow_state_machine", "Server-enforced workflows", "Every action is checked against role and current status on the server; stale clicks are rejected with a compare-and-set.", "Security", "security", "maintenance", "implemented", O, "core.ts planAction; api/m/[module]/[id]"),
+  f("security.mass_assignment_protection", "Field whitelisting", "Only declared fields are accepted; status, approver and timestamps cannot be supplied by the browser.", "Security", "security", "maintenance", "implemented", O, "core.ts validateFields, planAction"),
+  f("security.auditor_read_only", "Auditor read-only access", "Auditors can view every operations page but no create or action route accepts them.", "Security", "permission", "maintenance", "implemented", "auditor" as Role, "core.ts role lists"),
+  f("audit.operations_actions", "Operations audit trail", "Every create, workflow action, denial, setting and policy change is written to the append-only audit log.", "Audit", "operational", "maintenance", "implemented", O, "audit() calls in api/m, api/policy, api/settings"),
+  f("security.public_endpoint_hardening", "Public endpoint boundary", "Only /api/public is cacheable; everything else is sent with no-store, and public routes return no private data.", "Security", "security", "maintenance", "implemented", O, "next.config.ts"),
 ];
 
 export const byId = (id: string) => FEATURES.find((x) => x.id === id);
