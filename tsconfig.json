@@ -39,6 +39,8 @@
     "node_modules",
     "supabase",
     "maintenance",
+    "tests",
+    "scripts",
     "out"
   ]
 }
