@@ -3,7 +3,7 @@
 import fs from "fs";
 import path from "path";
 
-const ROOT = path.resolve("src/app/api");
+const ROOT = path.resolve("supabase/functions/api/routes");
 const GUARDS = ["requireSuperAdmin(", "requireSchoolAccess("];
 // Intentionally public routes (must not touch the privileged client).
 const PUBLIC_ROUTES = new Set(["chat/route.ts"]);

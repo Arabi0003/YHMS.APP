@@ -7,7 +7,9 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test:guards": "node scripts/verify-route-guards.mjs"
+    "test:guards": "node scripts/verify-route-guards.mjs",
+    "edge:gen": "node scripts/gen-edge-routes.mjs",
+    "test:edge": "node scripts/gen-edge-routes.mjs --check && node --test supabase/functions/api/router.test.ts supabase/functions/api/edge-static.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

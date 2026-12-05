@@ -1,0 +1,4 @@
+# Only the settings the HMS API function needs. The project ref is NOT stored here.
+[functions.api]
+verify_jwt = false
+import_map = "./functions/api/deno.json"
