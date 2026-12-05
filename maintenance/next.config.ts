@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // This app lives inside the HMS repo, which has its own lockfile/React. Pin the root to this folder so the
+  // build never mixes two React copies (cause of "useContext of null" while prerendering /_not-found).
+  outputFileTracingRoot: process.cwd(),
   async headers() {
     return [{
       // Everything except the deliberately public, cacheable endpoints must never be cached.
