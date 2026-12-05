@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { db } from "@/lib/db";
 import Shell from "../Shell";
+import ExportButton from "./ExportButton";
 
 export const dynamic = "force-dynamic";
 const LEVELS = ["critical", "warning", "info"];
@@ -30,6 +31,7 @@ export default async function Security({ searchParams }: { searchParams: Promise
       <div className="stat"><small>Rate-limit lockouts (24 h)</small><b>{locked.count ?? 0}</b></div>
       <div className="stat accent"><small>Critical events (24 h)</small><b>{crit.count ?? 0}</b></div>
     </div>
+    {["owner", "auditor"].includes(me.staff.role) && <ExportButton />}
     <div className="tabs"><a href="/console/security" className={!level ? "on" : ""}>All</a>{LEVELS.map((l) => <a key={l} href={`/console/security?level=${l}`} className={level === l ? "on" : ""}>{l}</a>)}</div>
     <div className="tablewrap"><table><thead><tr><th>When</th><th>Event</th><th>Level</th><th>Outcome</th><th>Actor</th><th>Target</th><th>IP</th><th>Ref</th></tr></thead><tbody>
       {(ev ?? []).map((e) => (<tr key={e.id}><td>{new Date(e.created_at).toLocaleString()}</td><td>{e.event}</td><td><span className={`pill ${e.severity}`}>{e.severity}</span></td>

@@ -88,6 +88,61 @@ export const MODULES: ModuleDef[] = [
     actions: [
       { id: "verify", label: "Mark verified", roles: R_OM, from: ["recorded", "failed_verification"], to: "verified", stamp: { verified_by: "actor", verified_at: "now" }, confirm: "Confirm a restore test succeeded for this backup?" },
       { id: "fail", label: "Verification failed", roles: R_OM, from: ["recorded", "verified"], to: "failed_verification", danger: true, stamp: { verified_by: "actor", verified_at: "now" } }] },
+  { id: "announcements", title: "Announcements", table: "maint_announcements", description: "Notices for schools and staff. Published announcements appear on the public status endpoint so apps can display them.",
+    createRoles: R_OM, createLabel: "New announcement", initialStatus: "draft", orderBy: "created_at", emptyText: "No announcements yet.",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, max: 140 },
+      { name: "audience", label: "Audience", type: "select", required: true, options: [["everyone", "Everyone"], ["school_admins", "School administrators"], ["teachers", "Teachers"], ["staff", "Staff only"]] },
+      { name: "severity", label: "Severity", type: "select", required: true, options: [["info", "Information"], ["warning", "Warning"], ["critical", "Critical"]] },
+      { name: "body", label: "Message", type: "textarea", max: 1500 }],
+    columns: [{ key: "title", label: "Announcement" }, { key: "audience", label: "Audience" }, { key: "severity", label: "Severity", kind: "status" }, { key: "status", label: "Status", kind: "status" }, { key: "published_at", label: "Published", kind: "datetime" }],
+    actions: [
+      { id: "publish", label: "Publish", roles: R_OM, from: ["draft"], to: "published", stamp: { published_at: "now" }, confirm: "Publish this announcement?" },
+      { id: "archive", label: "Archive", roles: R_OM, from: ["draft", "published"], to: "archived", danger: true }] },
+  { id: "changes", title: "Change requests", table: "maint_changes", description: "Planned changes with a risk rating and rollback plan. Owners approve; high-risk approvals need a fresh authenticator code.",
+    createRoles: R_OD, createLabel: "New change request", initialStatus: "draft", orderBy: "created_at", emptyText: "No change requests yet.",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, max: 140 },
+      { name: "risk", label: "Risk", type: "select", required: true, options: [["low", "Low"], ["medium", "Medium"], ["high", "High"]] },
+      { name: "description", label: "What will change", type: "textarea", max: 3000 },
+      { name: "rollback_plan", label: "Rollback plan", type: "textarea", max: 2000 }],
+    columns: [{ key: "title", label: "Change" }, { key: "risk", label: "Risk", kind: "status" }, { key: "status", label: "Status", kind: "status" }, { key: "approved_by", label: "Approved by", kind: "staff" }, { key: "implemented_at", label: "Implemented", kind: "datetime" }],
+    actions: [
+      { id: "submit", label: "Submit", roles: R_OD, from: ["draft"], to: "submitted" },
+      { id: "approve", label: "Approve", roles: R_O, from: ["submitted"], to: "approved", reverify: true, stamp: { approved_by: "actor", approved_at: "now" }, confirm: "Approve this change?" },
+      { id: "reject", label: "Reject", roles: R_O, from: ["submitted"], to: "rejected", danger: true },
+      { id: "implement", label: "Mark implemented", roles: R_OD, from: ["approved"], to: "implemented", stamp: { implemented_at: "now" } },
+      { id: "cancel", label: "Cancel", roles: R_OD, from: ["draft", "submitted", "approved"], to: "cancelled", danger: true }] },
+  { id: "access_reviews", title: "Access reviews", table: "maint_access_reviews", description: "Periodic reviews of who has which role. Completing a review records the reviewer, time and findings. Owners only.",
+    createRoles: R_O, createLabel: "Start review", initialStatus: "open", orderBy: "created_at", emptyText: "No access reviews yet.",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, max: 140 },
+      { name: "scope", label: "Scope (e.g. all maintenance staff)", type: "text", max: 300 }],
+    columns: [{ key: "title", label: "Review" }, { key: "scope", label: "Scope" }, { key: "status", label: "Status", kind: "status" }, { key: "reviewer", label: "Reviewer", kind: "staff" }, { key: "completed_at", label: "Completed", kind: "datetime" }, { key: "findings", label: "Findings", kind: "long" }],
+    actions: [
+      { id: "complete", label: "Complete review", roles: R_O, from: ["open"], to: "completed", stamp: { reviewer: "actor", completed_at: "now" }, input: [{ name: "findings", label: "Findings", type: "textarea", required: true, max: 3000 }] },
+      { id: "cancel", label: "Cancel", roles: R_O, from: ["open"], to: "cancelled", danger: true }] },
+  { id: "runbooks", title: "Runbooks", table: "maint_runbooks", description: "Written procedures for incidents, backups, releases and security events. Only active runbooks are meant to be followed.",
+    createRoles: R_ALL, createLabel: "New runbook", initialStatus: "draft", orderBy: "created_at", emptyText: "No runbooks yet.",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, max: 140 },
+      { name: "category", label: "Category", type: "select", required: true, options: [["incident", "Incident"], ["backup", "Backup"], ["release", "Release"], ["security", "Security"], ["database", "Database"], ["other", "Other"]] },
+      { name: "steps", label: "Steps", type: "textarea", required: true, max: 6000 }],
+    columns: [{ key: "title", label: "Runbook" }, { key: "category", label: "Category" }, { key: "status", label: "Status", kind: "status" }, { key: "steps", label: "Steps", kind: "long" }],
+    actions: [
+      { id: "activate", label: "Activate", roles: R_OD, from: ["draft", "retired"], to: "active" },
+      { id: "retire", label: "Retire", roles: R_OD, from: ["active"], to: "retired", danger: true }] },
+  { id: "issues", title: "Known issues", table: "maint_issues", description: "Problems the team knows about, with a workaround and a fix record.",
+    createRoles: R_ALL, createLabel: "Record issue", initialStatus: "open", orderBy: "created_at", emptyText: "No known issues.",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, max: 140 },
+      { name: "severity", label: "Severity", type: "select", required: true, options: [["low", "Low"], ["medium", "Medium"], ["high", "High"], ["critical", "Critical"]] },
+      { name: "description", label: "Description", type: "textarea", max: 3000 }],
+    columns: [{ key: "title", label: "Issue" }, { key: "severity", label: "Severity", kind: "status" }, { key: "status", label: "Status", kind: "status" }, { key: "workaround", label: "Workaround", kind: "long" }, { key: "fixed_at", label: "Fixed", kind: "datetime" }],
+    actions: [
+      { id: "workaround", label: "Add workaround", roles: R_ALL, from: ["open"], to: "workaround", input: [{ name: "workaround", label: "Workaround", type: "textarea", required: true, max: 2000 }] },
+      { id: "fix", label: "Mark fixed", roles: R_ALL, from: ["open", "workaround"], to: "fixed", stamp: { fixed_at: "now" } },
+      { id: "wont_fix", label: "Won't fix", roles: R_OD, from: ["open", "workaround"], to: "wont_fix", danger: true }] },
 ];
 export const moduleById = (id: string) => MODULES.find((m) => m.id === id);
 

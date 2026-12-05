@@ -12,7 +12,7 @@ test("module definitions are internally consistent", () => {
     for (const f of m.fields) if (f.type === "select") assert.ok(f.options?.length, `${m.id}.${f.name}`);
     assert.ok(!m.createRoles.includes("auditor" as never));
   }
-  assert.deepEqual(MODULES.map((m) => m.id), ["releases", "deployments", "incidents", "tasks", "windows", "backups"]);
+  assert.deepEqual(MODULES.map((m) => m.id), ["releases", "deployments", "incidents", "tasks", "windows", "backups", "announcements", "changes", "access_reviews", "runbooks", "issues"]);
 });
 test("validateFields: required, types, whitelist, normalisation", () => {
   const ok = validateFields(rel.fields, { platform: "android", version: "1.2.3", channel: "stable", title: " First ", notes: "", evil: "x", status: "released" });
@@ -89,4 +89,21 @@ test("public version decision", () => {
   assert.deepEqual([versionDecision(p, "1.3.0").updateAvailable, versionDecision(p, "1.3.0").forceUpdate], [true, false]);
   assert.deepEqual([versionDecision(p, "1.1.9").updateAvailable, versionDecision(p, "1.1.9").forceUpdate], [true, true]);
   assert.equal(versionDecision(p, "garbage").forceUpdate, null); assert.equal(versionDecision(p, null).updateAvailable, null);
+});
+
+test("governance modules: approvals, reviews, runbooks, issues", () => {
+  const ch = moduleById("changes")!, ar = moduleById("access_reviews")!, an = moduleById("announcements")!, rb = moduleById("runbooks")!, is = moduleById("issues")!;
+  assert.equal(planAction(ch, "approve", { status: "submitted" }, "developer", "u", {}).ok, false);
+  assert.ok(planAction(ch, "approve", { status: "submitted" }, "owner", "o1", {}).ok);
+  assert.equal(planAction(ch, "implement", { status: "submitted" }, "developer", "u", {}).ok, false);
+  assert.ok(planAction(ch, "implement", { status: "approved" }, "developer", "u", {}).ok);
+  assert.equal(planAction(ar, "complete", { status: "open" }, "owner", "o1", {}).ok, false);
+  const done = planAction(ar, "complete", { status: "open" }, "owner", "o1", { findings: "All roles correct" });
+  assert.ok(done.ok && done.patch.reviewer === "o1");
+  assert.equal(planAction(ar, "complete", { status: "open" }, "maintenance_admin", "m", { findings: "x" }).ok, false);
+  assert.equal(planAction(an, "publish", { status: "published" }, "owner", "o", {}).ok, false);
+  assert.ok(planAction(an, "publish", { status: "draft" }, "maintenance_admin", "m", {}).ok);
+  assert.equal(planAction(rb, "activate", { status: "draft" }, "maintenance_admin", "m", {}).ok, false);
+  assert.ok(planAction(is, "workaround", { status: "open" }, "developer", "d", { workaround: "restart" }).ok);
+  assert.equal(planAction(is, "workaround", { status: "fixed" }, "developer", "d", { workaround: "x" }).ok, false);
 });

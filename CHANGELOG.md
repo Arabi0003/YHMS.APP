@@ -1,3 +1,9 @@
+## Unreleased: governance, audit export, HMS accounts (migration 026)
+- Maintenance: announcements, change requests, access reviews, runbooks and known issues (declarative modules, server-enforced workflows).
+- Audit export to CSV (owner/auditor, step-up, formula-injection safe, 5000-row cap); read-only HMS account directory.
+- Registry: 118 entries, 80 implemented (counted from code, enforced by a test), 2 switchable.
+- 40 maintenance tests pass. Migrations 021 to 026 still NOT applied; see database/APPLY_ORDER.md.
+
 > Yalerima Technologies Limited - Yalerima Hifz Management System (YHMS) and HIFZ-MAINTENANCE
 
 # CHANGELOG
